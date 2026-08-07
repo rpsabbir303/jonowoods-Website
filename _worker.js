@@ -52,16 +52,16 @@ if (url.pathname === "/oauth/callback") {
     "authorization:" + JSON.stringify(token)
   ).replace(/</g, "\\u003c");
 
-  return new Response(
-    `
-    <!doctype html>
-    <html>
-    <body>
-    <script>
-      window.opener.postMessage(
-        ${safeToken},
-        "*"
-      );
+return new Response(
+  `
+  <pre>${JSON.stringify(token, null, 2)}</pre>
+  `,
+  {
+    headers: {
+      "Content-Type": "text/html",
+    },
+  }
+);
 
       window.close();
     </script>
