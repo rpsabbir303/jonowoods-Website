@@ -2,6 +2,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/oauth") {
+      return new Response("OAUTH WORKER IS RUNNING");
+    }
+
 // Decap CMS OAuth callback
 if (url.pathname === "/oauth/callback") {
   const code = url.searchParams.get("code");
