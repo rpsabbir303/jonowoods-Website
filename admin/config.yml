@@ -2,6 +2,8 @@ backend:
   name: github
   repo: jonowoods/website-yoga-with-jen
   branch: main
+  base_url: https://yogawithjen.life
+  auth_endpoint: oauth
 
 media_folder: assets/img/uploads
 public_folder: /assets/img/uploads
