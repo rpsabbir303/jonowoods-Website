@@ -2,7 +2,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname.startsWith("/api/auth")) {
+    if (url.pathname === "/oauth") {
       const github = new URL(
         "https://github.com/login/oauth/authorize"
       );
@@ -14,7 +14,7 @@ export default {
 
       github.searchParams.set(
         "redirect_uri",
-        "https://yogawithjen.life/api/auth/callback"
+        "https://yogawithjen.life/oauth/callback"
       );
 
       github.searchParams.set(
@@ -22,22 +22,19 @@ export default {
         "repo"
       );
 
-      return Response.redirect(
-        github.toString(),
-        302
-      );
+      return Response.redirect(github.toString(), 302);
     }
 
-
-    if (url.pathname === "/api/auth/callback") {
+    if (url.pathname === "/oauth/callback") {
       const code = url.searchParams.get("code");
 
-      const response = await fetch(
+      const tokenResponse = await fetch(
         "https://github.com/login/oauth/access_token",
         {
           method: "POST",
           headers: {
             Accept: "application/json",
+            "Content-Type": "application/x-www-form-urlencoded",
           },
           body: new URLSearchParams({
             client_id: env.GITHUB_CLIENT_ID,
@@ -47,7 +44,7 @@ export default {
         }
       );
 
-      const token = await response.json();
+      const token = await tokenResponse.json();
 
       return new Response(
         `
@@ -55,8 +52,10 @@ export default {
         <html>
         <body>
         <script>
+          const data = ${JSON.stringify(token)};
+
           window.opener.postMessage(
-            "authorization:${JSON.stringify(token)}",
+            "authorization:" + JSON.stringify(data),
             "*"
           );
 
