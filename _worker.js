@@ -48,6 +48,15 @@ export default {
 
       const token = await tokenResponse.json();
 
+      return new Response(
+  JSON.stringify(token, null, 2),
+  {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  }
+);
+
 
       return new Response(
         `
