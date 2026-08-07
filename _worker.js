@@ -2,43 +2,42 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Decap CMS OAuth start
+    // Start GitHub OAuth
     if (url.pathname === "/oauth") {
-      const githubUrl = new URL(
+      const github = new URL(
         "https://github.com/login/oauth/authorize"
       );
 
-      githubUrl.searchParams.set(
+      github.searchParams.set(
         "client_id",
         env.GITHUB_CLIENT_ID
       );
 
-      githubUrl.searchParams.set(
+      github.searchParams.set(
         "scope",
         "repo"
       );
 
-      githubUrl.searchParams.set(
+      github.searchParams.set(
         "redirect_uri",
         "https://yogawithjen.life/oauth/callback"
       );
 
-      return Response.redirect(githubUrl.toString(), 302);
+      return Response.redirect(github.toString(), 302);
     }
 
-    // Decap CMS OAuth callback
+    // Finish GitHub OAuth
     if (url.pathname === "/oauth/callback") {
       const code = url.searchParams.get("code");
 
-      const response = await fetch(
+      const tokenResponse = await fetch(
         "https://github.com/login/oauth/access_token",
         {
           method: "POST",
           headers: {
             Accept: "application/json",
-            "Content-Type": "application/json",
           },
-          body: JSON.stringify({
+          body: new URLSearchParams({
             client_id: env.GITHUB_CLIENT_ID,
             client_secret: env.GITHUB_CLIENT_SECRET,
             code,
@@ -46,7 +45,7 @@ export default {
         }
       );
 
-      const data = await response.json();
+      const token = await tokenResponse.json();
 
       return new Response(
         `
@@ -55,14 +54,12 @@ export default {
         <body>
         <script>
           (function() {
-            const authData = ${JSON.stringify(data)};
+            const message = "authorization:${JSON.stringify(token)}";
 
-            if (window.opener) {
-              window.opener.postMessage(
-                "authorization:" + JSON.stringify(authData),
-                "*"
-              );
-            }
+            window.opener.postMessage(
+              message,
+              "*"
+            );
 
             window.close();
           })();
@@ -78,7 +75,6 @@ export default {
       );
     }
 
-    // Serve normal website files
     return env.ASSETS.fetch(request);
   }
 };
