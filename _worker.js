@@ -49,20 +49,22 @@ export default {
 return new Response(
   `
   <script>
-    (function() {
-      const message = "authorization:${JSON.stringify(data)}";
-      window.opener.postMessage(message, window.location.origin);
-      window.close();
-    })();
+    const data = ${JSON.stringify(data).replace(/</g, "\\u003c")};
+
+    window.opener.postMessage(
+      "authorization:" + JSON.stringify(data),
+      "*"
+    );
+
+    window.close();
   </script>
   `,
-        `,
-        {
-          headers: {
-            "Content-Type": "text/html",
-          },
-        }
-      );
+  {
+    headers: {
+      "Content-Type": "text/html",
+    },
+  }
+);
     }
 
     // Existing Sveltia auth support
