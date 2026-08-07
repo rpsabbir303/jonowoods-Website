@@ -2,9 +2,28 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/oauth") {
-      return new Response("OAUTH WORKER IS RUNNING");
-    }
+if (url.pathname === "/oauth") {
+  const githubUrl = new URL(
+    "https://github.com/login/oauth/authorize"
+  );
+
+  githubUrl.searchParams.set(
+    "client_id",
+    env.GITHUB_CLIENT_ID
+  );
+
+  githubUrl.searchParams.set(
+    "scope",
+    "repo"
+  );
+
+  githubUrl.searchParams.set(
+    "redirect_uri",
+    "https://yogawithjen.life/oauth/callback"
+  );
+
+  return Response.redirect(githubUrl.toString(), 302);
+}
 
 // Decap CMS OAuth callback
 if (url.pathname === "/oauth/callback") {
