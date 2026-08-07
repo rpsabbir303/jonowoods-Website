@@ -2,90 +2,83 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-if (url.pathname === "/oauth") {
-  const githubUrl = new URL(
-    "https://github.com/login/oauth/authorize"
-  );
+    // Decap CMS OAuth start
+    if (url.pathname === "/oauth") {
+      const githubUrl = new URL(
+        "https://github.com/login/oauth/authorize"
+      );
 
-  githubUrl.searchParams.set(
-    "client_id",
-    env.GITHUB_CLIENT_ID
-  );
+      githubUrl.searchParams.set(
+        "client_id",
+        env.GITHUB_CLIENT_ID
+      );
 
-  githubUrl.searchParams.set(
-    "scope",
-    "repo"
-  );
+      githubUrl.searchParams.set(
+        "scope",
+        "repo"
+      );
 
-  githubUrl.searchParams.set(
-    "redirect_uri",
-    "https://yogawithjen.life/oauth/callback"
-  );
+      githubUrl.searchParams.set(
+        "redirect_uri",
+        "https://yogawithjen.life/oauth/callback"
+      );
 
-  return Response.redirect(githubUrl.toString(), 302);
-}
-
-// Decap CMS OAuth callback
-if (url.pathname === "/oauth/callback") {
-  const code = url.searchParams.get("code");
-
-  const response = await fetch(
-    "https://github.com/login/oauth/access_token",
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        client_id: env.GITHUB_CLIENT_ID,
-        client_secret: env.GITHUB_CLIENT_SECRET,
-        code,
-      }),
-    }
-  );
-
-  const data = await response.json();
-
-  return new Response(
-    `
-    <!doctype html>
-    <html>
-    <body>
-    <script>
-      (function() {
-        const message = {
-          token: "${data.access_token}",
-          provider: "github"
-        };
-
-        window.opener.postMessage(
-          "authorization:" + JSON.stringify(message),
-          "*"
-        );
-
-        window.close();
-      })();
-    </script>
-    </body>
-    </html>
-    `,
-    {
-      headers: {
-        "Content-Type": "text/html",
-      },
-    }
-  );
-}
-
-    // Existing Sveltia auth support
-    if (url.pathname.startsWith("/api/auth")) {
-      const sveltiaUrl = new URL("https://sveltia.org");
-      sveltiaUrl.search = url.search;
-      return fetch(sveltiaUrl.toString(), request);
+      return Response.redirect(githubUrl.toString(), 302);
     }
 
-    // Normal website files
+    // Decap CMS OAuth callback
+    if (url.pathname === "/oauth/callback") {
+      const code = url.searchParams.get("code");
+
+      const response = await fetch(
+        "https://github.com/login/oauth/access_token",
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            client_id: env.GITHUB_CLIENT_ID,
+            client_secret: env.GITHUB_CLIENT_SECRET,
+            code,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      return new Response(
+        `
+        <!doctype html>
+        <html>
+        <body>
+        <script>
+          (function() {
+            const authData = ${JSON.stringify(data)};
+
+            if (window.opener) {
+              window.opener.postMessage(
+                "authorization:" + JSON.stringify(authData),
+                "*"
+              );
+            }
+
+            window.close();
+          })();
+        </script>
+        </body>
+        </html>
+        `,
+        {
+          headers: {
+            "Content-Type": "text/html",
+          },
+        }
+      );
+    }
+
+    // Serve normal website files
     return env.ASSETS.fetch(request);
   }
 };
