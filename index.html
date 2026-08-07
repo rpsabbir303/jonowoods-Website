@@ -1,353 +1,165 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yoga With Jen | Full Body Yoga Flows for Busy People</title>
-<meta name="description" content="I built this app because it is the yoga I have practiced for years. Short, full body flows for when you have no time but need to feel good. Start your 7-day free trial.">
-<link rel="canonical" href="https://yogawithjen.life/">
+backend:
+  name: github
+  repo: YOUR-GITHUB-USERNAME/YOUR-REPO-NAME
+  branch: main
+  base_url: https://yogawithjen.life
 
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon/favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon/favicon-192.png">
-<link rel="shortcut icon" href="favicon.ico">
+media_folder: assets/img/uploads
+public_folder: /assets/img/uploads
 
-<meta property="og:type" content="website">
-<meta property="og:title" content="Yoga With Jen | Full Body Yoga Flows for Busy People">
-<meta property="og:description" content="Short, full body yoga sessions for when you have no time but need to feel good. Start your 7-day free trial.">
-<meta property="og:image" content="https://yogawithjen.life/assets/img/hero-warrior-rocks.jpg">
-<meta property="og:url" content="https://yogawithjen.life/">
+collections:
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+  # ============================================================
+  # BLOG POSTS
+  # ============================================================
+  - name: blog
+    label: Blog Posts
+    label_singular: Blog Post
+    folder: _posts
+    create: true
+    slug: "{{slug}}"
+    extension: html
+    format: frontmatter
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Publish Date, name: date, widget: datetime }
+      - label: Category Tag
+        name: tag
+        widget: select
+        options:
+          - Habit Building
+          - Practice Tips
+          - Foundations
+          - Poses
+          - Lifestyle
+      - { label: Excerpt (shown on blog index), name: excerpt, widget: text }
+      - label: Hero Image
+        name: hero_image
+        widget: image
+        hint: "Landscape photo, 1600x900 ideal. Will be compressed automatically."
+      - { label: Hero Image Alt Text, name: hero_image_alt, widget: string }
+      - { label: Read Time (e.g. 5 minute read), name: read_time, widget: string, default: "5 minute read" }
+      - { label: Body Content, name: body, widget: markdown }
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Yoga With Jen",
-  "url": "https://yogawithjen.life",
-  "logo": "https://yogawithjen.life/assets/img/logo-black.png",
-  "sameAs": [
-    "https://www.youtube.com/@GlowWithJen",
-    "https://www.instagram.com/glowwithjenyoga",
-    "https://www.tiktok.com/@yogawithjen7",
-    "https://www.pinterest.com/FlowWithJen",
-    "https://www.facebook.com/glowwithjenyoga"
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Yoga With Jen",
-  "applicationCategory": "HealthApplication",
-  "operatingSystem": "iOS, Android, Web",
-  "offers": {
-    "@type": "Offer",
-    "price": "15.00",
-    "priceCurrency": "USD"
-  }
-}
-</script>
-</head>
-<body>
+  # ============================================================
+  # POSE LIBRARY
+  # ============================================================
+  - name: poses
+    label: Pose Library
+    label_singular: Pose
+    folder: _poses
+    create: true
+    slug: "{{slug}}"
+    extension: html
+    format: frontmatter
+    fields:
+      - { label: Pose Name, name: title, widget: string, hint: "e.g. Warrior Two" }
+      - { label: Sanskrit Name, name: sanskrit, widget: string, hint: "e.g. Virabhadrasana II" }
+      - label: Photo
+        name: image
+        widget: image
+        hint: "Landscape photo of Jen in this pose. 1400x800 ideal."
+      - { label: Photo Alt Text, name: image_alt, widget: string }
+      - label: Chakra
+        name: chakra
+        widget: string
+        hint: "e.g. Root & Solar Plexus"
+      - label: Best Time of Day
+        name: time
+        widget: select
+        options:
+          - { label: Morning, value: morning }
+          - { label: Midday, value: midday }
+          - { label: Evening, value: evening }
+          - { label: Any Time, value: all }
+      - label: Level
+        name: level
+        widget: select
+        options:
+          - All levels
+          - Beginner friendly
+          - Intermediate
+          - Advanced
+      - { label: Description, name: description, widget: text, hint: "2-3 sentences describing what the pose does for the body." }
+      - label: Sort Order
+        name: order
+        widget: number
+        default: 99
+        hint: "Lower numbers appear first. 1 = first on the page."
 
-<nav>
-  <a href="index.html" aria-label="Yoga With Jen home"><img src="assets/img/logo-black.png" alt="Yoga With Jen" class="nav-logo-img"></a>
-  <div class="nav-links">
-    <a href="index.html" class="nav-link active">Home</a>
-    <a href="poses.html" class="nav-link">Pose Library</a>
-    <a href="blog.html" class="nav-link">Blog</a>
-    <a href="contact.html" class="nav-link">Contact</a>
-    <a href="https://app.yogawithjen.life/register" class="nav-cta">Start Free Trial</a>
-  </div>
-  <button class="nav-toggle" aria-label="Open menu"><span></span><span></span><span></span></button>
-</nav>
+  # ============================================================
+  # HOMEPAGE SETTINGS
+  # ============================================================
+  - name: homepage
+    label: Homepage
+    files:
+      - label: Hero Section
+        name: hero
+        file: _data/hero.yml
+        fields:
+          - { label: Eyebrow Text, name: eyebrow, widget: string }
+          - { label: Headline Line 1, name: headline_1, widget: string }
+          - { label: Headline Line 2, name: headline_2, widget: string }
+          - { label: Headline Line 3 (italic), name: headline_3, widget: string }
+          - { label: Body Paragraph, name: body, widget: text }
+          - { label: CTA Button Text, name: cta_text, widget: string }
+          - label: Hero Image
+            name: hero_image
+            widget: image
+          - { label: Hero Image Alt Text, name: hero_image_alt, widget: string }
 
+      - label: About Section
+        name: about
+        file: _data/about.yml
+        fields:
+          - { label: Eyebrow Text, name: eyebrow, widget: string }
+          - { label: Headline, name: headline, widget: string }
+          - { label: Paragraph 1, name: para_1, widget: text }
+          - { label: Paragraph 2, name: para_2, widget: text }
+          - label: Photo
+            name: image
+            widget: image
+          - { label: Photo Alt Text, name: image_alt, widget: string }
 
-<section class="hero">
-  <div class="hero-left">
-    <p class="eyebrow">Short yoga. Real results. Whenever you have time.</p>
-    <h1 class="hero-h1">Feel better<br>in your body.<br><em>Starting today.</em></h1>
-    <p class="hero-p">The best yoga practice is the one you consistently make time for. That's why each flow is designed to be completed in just 10 to 30 minutes, helping you build strength, improve mobility, and boost your energy levels, even on your busiest days.</p>
-    <div>
-      <a href="https://app.yogawithjen.life/register" class="btn-primary">Start Your 7-Day Free Trial</a>
-      <p class="trust">No charge for 7 days &nbsp;&middot;&nbsp; Cancel anytime &nbsp;&middot;&nbsp; Instant access to 200+ classes</p>
-    </div>
-  </div>
-  <div class="hero-right">
-    <img src="assets/img/hero-warrior-rocks.jpg" alt="Jen practicing a warrior pose on coastal rocks" loading="eager" width="1600" height="900">
-  </div>
-</section>
+      - label: Pricing
+        name: pricing
+        file: _data/pricing.yml
+        fields:
+          - label: Monthly Plan
+            name: monthly
+            widget: object
+            fields:
+              - { label: Price (e.g. $15), name: price, widget: string }
+              - { label: Period (e.g. per month), name: period, widget: string }
+              - { label: Savings Line (leave blank if none), name: save, widget: string, required: false }
+          - label: Annual Plan
+            name: annual
+            widget: object
+            fields:
+              - { label: Price (e.g. $135), name: price, widget: string }
+              - { label: Period (e.g. per year, $11.25 a month), name: period, widget: string }
+              - { label: Savings Line, name: save, widget: string }
+              - { label: Badge Text, name: badge, widget: string, default: "Best Value" }
+          - label: 6 Month Plan
+            name: sixmonth
+            widget: object
+            fields:
+              - { label: Price (e.g. $75), name: price, widget: string }
+              - { label: Period (e.g. every 6 months), name: period, widget: string }
+              - { label: Savings Line, name: save, widget: string }
+          - { label: Footer Note, name: note, widget: string }
 
-<div class="stats">
-  <div class="stat"><div class="stat-num" data-count="200" data-suffix="+">200+</div><div class="stat-label">Classes &amp; Growing</div></div>
-  <div class="stat"><div class="stat-num-static">10&ndash;30</div><div class="stat-label">Minutes Per Session</div></div>
-  <div class="stat"><div class="stat-num" data-count="7" data-suffix="">7</div><div class="stat-label">Days Free Trial</div></div>
-</div>
-
-<section class="testimonials reveal">
-  <div class="testimonials-header">
-    <p class="eyebrow">What People Are Saying</p>
-    <h2 class="sec-h2">From my <em>YouTube community</em></h2>
-  </div>
-  <div class="testimonials-grid">
-    <div class="testimonial-card">
-      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <p class="t-quote">Amazing flow. I feel so peaceful. That was my first time flowing with you and I will definitely be back for more.</p>
-      <div class="t-author"><span>@aleahmoonchild</span><span class="t-platform">YouTube</span></div>
-    </div>
-    <div class="testimonial-card">
-      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <p class="t-quote">So nicely paced to draw the full effect of each asana. Thank you for this revitalizing practice.</p>
-      <div class="t-author"><span>@pelys.4295</span><span class="t-platform">YouTube</span></div>
-    </div>
-    <div class="testimonial-card">
-      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <p class="t-quote">Instructions were very clear and perfect. Your voice was clear and also soft. Hope I can get more videos.</p>
-      <div class="t-author"><span>@oceansea123</span><span class="t-platform">YouTube</span></div>
-    </div>
-    <div class="testimonial-card">
-      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <p class="t-quote">Wonderful flow! I loved the transitions between the balancing poses. Thank you for creating and sharing this practice.</p>
-      <div class="t-author"><span>@basultoacademy2907</span><span class="t-platform">YouTube</span></div>
-    </div>
-    <div class="testimonial-card">
-      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <p class="t-quote">Thankyou Jen. This is exactly what I need today.</p>
-      <div class="t-author"><span>@patzee7758</span><span class="t-platform">YouTube</span></div>
-    </div>
-    <div class="testimonial-card">
-      <div class="t-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-      <p class="t-quote">All that is needed for a complete everyday practice, thank you!</p>
-      <div class="t-author"><span>@pelys.4295</span><span class="t-platform">YouTube</span></div>
-    </div>
-  </div>
-  <div class="testimonials-cta">
-    <a href="https://app.yogawithjen.life/register" class="btn-primary">Start Your Free Trial</a>
-    <p>Join thousands of people already practicing with me on YouTube</p>
-  </div>
-</section>
-
-
-<section class="about reveal">
-  <div class="about-text">
-    <p class="eyebrow">Why I Built This</p>
-    <h2 class="sec-h2">Real yoga for<br>my <em>actual life</em></h2>
-    <p class="sec-p">I built this because it's the yoga I've been practicing for years. When you have no time but still need to feel good, toned, reset, and fresh, this is what I reach for. I worked hard to create flows that help you unwind and actually switch off, even if it's just for a little while.</p>
-    <p class="sec-p">Every flow is poetically cued. No long-winded talking, no losing the thread mid-pose. Just movement, breath, and a practice that leaves you feeling like you did something real.</p>
-  </div>
-  <div class="about-visual">
-    <img src="assets/img/about-jen-shoreline.jpg" alt="Jen practicing yoga on a rocky shoreline" loading="lazy" width="1400" height="788">
-  </div>
-</section>
-
-<section class="how reveal">
-  <div class="how-header">
-    <p class="eyebrow">How It Works</p>
-    <h2 class="sec-h2">Three steps. <em>That's it.</em></h2>
-  </div>
-  <div class="how-grid">
-    <div class="how-step reveal">
-      <div class="how-num">1</div>
-      <div class="how-title">Create Your Account</div>
-      <p class="how-desc">Sign up in under a minute and enter your card to lock in your 7-day free trial. Cancel anytime before day 7 and you won't be charged.</p>
-    </div>
-    <div class="how-step reveal">
-      <div class="how-num">2</div>
-      <div class="how-title">Pick Your Flow</div>
-      <p class="how-desc">Filter by length, intensity, or focus area. Find what your body needs today in a matter of seconds.</p>
-    </div>
-    <div class="how-step reveal">
-      <div class="how-num">3</div>
-      <div class="how-title">Practice &amp; Progress</div>
-      <p class="how-desc">Track your streak, join monthly challenges, and feel the difference build one short session at a time.</p>
-    </div>
-  </div>
-</section>
-
-<section class="features reveal">
-  <div class="features-header">
-    <p class="eyebrow" style="color:var(--rose-light)">Everything Included</p>
-    <h2 class="sec-h2" style="color:white">One subscription.<br><em style="color:var(--rose-light)">Everything you need.</em></h2>
-  </div>
-  <div class="features-grid">
-    <div class="feature-item"><div class="feature-icon">&#127909;</div><div class="feature-title">200+ On-Demand Classes</div><p class="feature-desc">Full body flows, express sessions, and targeted work. New videos added every week.</p></div>
-    <div class="feature-item"><div class="feature-icon">&#9889;</div><div class="feature-title">10&ndash;30 Minute Sessions</div><p class="feature-desc">No padding, no filler. Every minute counts, built for people who actually have full schedules.</p></div>
-    <div class="feature-item"><div class="feature-icon">&#127942;</div><div class="feature-title">Monthly Challenges</div><p class="feature-desc">Stay consistent with guided challenges that build strength and flexibility one session at a time.</p></div>
-    <div class="feature-item"><div class="feature-icon">&#128241;</div><div class="feature-title">Web + iOS + Android</div><p class="feature-desc">Practice on any screen, anywhere. Download sessions for offline use when you're on the move.</p></div>
-    <div class="feature-item"><div class="feature-icon">&#128293;</div><div class="feature-title">Streak &amp; Progress Tracking</div><p class="feature-desc">Watch your consistency grow. Your streak becomes your most honest accountability partner.</p></div>
-    <div class="feature-item"><div class="feature-icon">&#128683;</div><div class="feature-title">Ad-Free. Always.</div><p class="feature-desc">No interruptions, no distractions. Just you and the practice. That's how it should be.</p></div>
-  </div>
-</section>
-
-<section class="pricing">
-  <div class="pricing-header">
-    <p class="eyebrow">Simple Pricing</p>
-    <h2 class="sec-h2">Start free.<br><em>Stay because it works.</em></h2>
-  </div>
-  <div class="pricing-grid">
-    <div class="price-card">
-      <div class="price-plan">Monthly</div>
-      <div class="price-amount">$15</div>
-      <div class="price-period">per month</div>
-      <div class="price-save">&nbsp;</div>
-      <a href="https://app.yogawithjen.life/register" class="price-btn btn-outline">Start Free Trial</a>
-    </div>
-    <div class="price-card featured">
-      <div class="price-badge">Best Value</div>
-      <div class="price-plan">Annual</div>
-      <div class="price-amount">$135</div>
-      <div class="price-period">per year, $11.25 a month</div>
-      <div class="price-save">Save $45 &mdash; 3 months free</div>
-      <a href="https://app.yogawithjen.life/register" class="price-btn btn-filled">Start Free Trial</a>
-    </div>
-    <div class="price-card">
-      <div class="price-plan">6 Months</div>
-      <div class="price-amount">$75</div>
-      <div class="price-period">every 6 months</div>
-      <div class="price-save">Save $15 &mdash; 1 month free</div>
-      <a href="https://app.yogawithjen.life/register" class="price-btn btn-outline">Start Free Trial</a>
-    </div>
-  </div>
-  <p class="pricing-note">7-day free trial on all plans &nbsp;&middot;&nbsp; Cancel anytime &nbsp;&middot;&nbsp; No hidden fees</p>
-</section>
-
-<section class="apps">
-  <div class="apps-bg"><img src="assets/img/cta-beach-flow.jpg" alt="Jen practicing yoga on a beach" loading="lazy" width="1400" height="788"></div>
-  <div class="apps-content">
-    <p class="eyebrow">Take It Anywhere</p>
-    <h2 class="sec-h2">Practice on every screen</h2>
-    <p class="apps-sub">Start with me on the web, then continue on your phone once you're in. Your progress syncs automatically across every device.</p>
-    <div class="app-badges">
-      <a href="https://app.yogawithjen.life/register" class="app-badge">
-        <span class="app-badge-icon">&#127822;</span>
-        <span class="app-badge-text"><small>Available on</small><strong>iOS</strong></span>
-      </a>
-      <a href="https://app.yogawithjen.life/register" class="app-badge">
-        <span class="app-badge-icon">&#9654;</span>
-        <span class="app-badge-text"><small>Available on</small><strong>Android</strong></span>
-      </a>
-    </div>
-  </div>
-</section>
-
-
-<div class="social">
-  <p class="social-label">Follow Me</p>
-  <div class="social-links">
-    <a href="https://www.youtube.com/@GlowWithJen" class="social-link" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6Z"/></svg>
-      YouTube
-    </a>
-    <a href="https://www.instagram.com/glowwithjenyoga" class="social-link" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 2.2.27 3 .58a6 6 0 0 1 2.2 1.4 6 6 0 0 1 1.4 2.2c.3.8.5 1.8.6 3 .05 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.27 2.2-.58 3a6 6 0 0 1-1.4 2.2 6 6 0 0 1-2.2 1.4c-.8.3-1.8.5-3 .6-1.3.05-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-2.2-.27-3-.58a6 6 0 0 1-2.2-1.4 6 6 0 0 1-1.4-2.2c-.3-.8-.5-1.8-.6-3C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.05-1.2.27-2.2.58-3a6 6 0 0 1 1.4-2.2 6 6 0 0 1 2.2-1.4c.8-.3 1.8-.5 3-.6C8.4 2.2 8.8 2.2 12 2.2Zm0 1.8c-3.15 0-3.52 0-4.76.07-1 .05-1.6.22-1.97.36a4 4 0 0 0-1.5.97 4 4 0 0 0-.96 1.5c-.15.36-.32.95-.37 1.96C2.37 10.1 2.36 10.46 2.36 12s0 1.9.07 3.14c.05 1.01.22 1.6.37 1.96.18.5.45.95.96 1.5a4 4 0 0 0 1.5.97c.36.14.95.31 1.96.36 1.24.06 1.6.07 4.76.07s3.52 0 4.76-.07c1.01-.05 1.6-.22 1.96-.36a4 4 0 0 0 1.5-.97 4 4 0 0 0 .97-1.5c.14-.36.31-.95.36-1.96.06-1.24.07-1.6.07-3.14s0-1.9-.07-3.14c-.05-1.01-.22-1.6-.36-1.96a4 4 0 0 0-.97-1.5 4 4 0 0 0-1.5-.97c-.36-.14-.95-.31-1.96-.36C15.52 4 15.16 4 12 4Zm0 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 1.8a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Zm5.7-3.9a1.08 1.08 0 1 1-2.16 0 1.08 1.08 0 0 1 2.16 0Z"/></svg>
-      Instagram
-    </a>
-    <a href="https://www.tiktok.com/@yogawithjen7" class="social-link" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M16.6 2h-3.3v13.9c0 1.6-1.3 2.9-2.9 2.9a2.9 2.9 0 0 1-2.9-2.9 2.9 2.9 0 0 1 2.9-2.9c.3 0 .6.04.9.13V9.8a6.2 6.2 0 0 0-.9-.07A6.2 6.2 0 0 0 4.2 16a6.2 6.2 0 0 0 6.2 6.2 6.2 6.2 0 0 0 6.2-6.2V8.5a8.2 8.2 0 0 0 4.8 1.5V6.7a4.9 4.9 0 0 1-4.8-4.7Z"/></svg>
-      TikTok
-    </a>
-    <a href="https://www.pinterest.com/FlowWithJen" class="social-link" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12c0 4.2 2.6 7.8 6.3 9.3-.1-.8-.2-2 0-2.8.2-.8 1.3-5.4 1.3-5.4s-.3-.7-.3-1.6c0-1.6.9-2.7 2-2.7 1 0 1.4.7 1.4 1.6 0 1-.6 2.4-.9 3.8-.3 1.1.6 2 1.7 2 2 0 3.5-2.1 3.5-5.1 0-2.7-1.9-4.6-4.7-4.6-3.2 0-5.1 2.4-5.1 4.9 0 1 .4 2 .8 2.6.1.1.1.2.1.3l-.3 1.4c-.1.2-.2.3-.4.2-1.4-.6-2.3-2.5-2.3-4.1 0-3.3 2.4-6.3 6.9-6.3 3.6 0 6.5 2.6 6.5 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2.1-.6-2.4-1.2 0 0-.6 2.2-.7 2.7-.3 1-1 2.3-1.4 3.1.9.3 1.9.4 2.9.4 5.5 0 10-4.5 10-10S17.5 2 12 2Z"/></svg>
-      Pinterest
-    </a>
-    <a href="https://www.facebook.com/glowwithjenyoga" class="social-link" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.5.3v2.7h-1.4c-1.2 0-1.6.8-1.6 1.6V12h2.9l-.5 2.9h-2.4v7A10 10 0 0 0 22 12Z"/></svg>
-      Facebook
-    </a>
-  </div>
-</div>
-
-<footer>
-  <div class="footer-grid">
-    <div>
-      <img src="assets/img/logo-white.png" alt="Yoga With Jen" class="footer-logo-img">
-      <p class="footer-blurb">Short, full body yoga flows for the days you have no time but still need to feel good. No hour long classes, no guilt, just consistent practice that fits your life.</p>
-    </div>
-    <div class="footer-col">
-      <div class="footer-col-title">Explore</div>
-      <a href="index.html">Home</a>
-      <a href="poses.html">Pose Library</a>
-      <a href="blog.html">Blog</a>
-    </div>
-    <div class="footer-col">
-      <div class="footer-col-title">Account</div>
-      <a href="https://app.yogawithjen.life/register">Start Free Trial</a>
-      <a href="https://app.yogawithjen.life">Member Login</a>
-    </div>
-    <div class="footer-col">
-      <div class="footer-col-title">Support</div>
-      <a href="contact.html">Contact Us</a>
-      <a href="mailto:support@yogawithjen.life">Email Us</a>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <span>&copy; 2026 Yoga With Jen. All rights reserved.</span>
-    <span>Wherever the mat can fit.</span>
-  </div>
-</footer>
-
-<script>
-document.querySelector('.nav-toggle').addEventListener('click', function(){
-  var links = document.querySelector('.nav-links');
-  links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
-});
-
-// Animated counters - only run if user can see the stats block
-var counters = document.querySelectorAll('.stat-num');
-var counted = false;
-function runCounters(){
-  if(counted) return;
-  var statsEl = document.querySelector('.stats');
-  if(!statsEl) return;
-  var rect = statsEl.getBoundingClientRect();
-  if(rect.top < window.innerHeight * 0.85){
-    counted = true;
-    counters.forEach(function(el){
-      var target = parseInt(el.getAttribute('data-count'), 10);
-      var suffix = el.getAttribute('data-suffix') || '';
-      var start = 0;
-      var duration = 1400;
-      var startTime = null;
-      function step(timestamp){
-        if(!startTime) startTime = timestamp;
-        var progress = Math.min((timestamp - startTime) / duration, 1);
-        // Ease out: fast start, slow finish - feels more natural
-        var eased = 1 - Math.pow(1 - progress, 3);
-        el.textContent = Math.floor(eased * target) + (progress >= 1 ? suffix : '');
-        if(progress < 1) requestAnimationFrame(step);
-        else el.textContent = target + suffix;
-      }
-      requestAnimationFrame(step);
-    });
-  }
-}
-window.addEventListener('scroll', runCounters, {passive: true});
-window.addEventListener('load', runCounters);
-
-// Gentle section reveal on scroll
-var revealEls = document.querySelectorAll('.reveal');
-if('IntersectionObserver' in window){
-  var revealObserver = new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting){
-        entry.target.classList.add('revealed');
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, {threshold: 0.1, rootMargin: '0px 0px -40px 0px'});
-  revealEls.forEach(function(el){ revealObserver.observe(el); });
-} else {
-  // Fallback: just show everything if IntersectionObserver not supported
-  revealEls.forEach(function(el){ el.classList.add('revealed'); });
-}
-
-</script>
-
-</body>
-</html>
+      - label: Testimonials
+        name: testimonials
+        file: _data/testimonials.yml
+        fields:
+          - label: Testimonials
+            name: items
+            widget: list
+            fields:
+              - { label: Quote, name: quote, widget: text }
+              - { label: Handle (e.g. @pelys.4295), name: handle, widget: string }
+              - label: Platform
+                name: platform
+                widget: select
+                options: [YouTube, Instagram, TikTok, Facebook]

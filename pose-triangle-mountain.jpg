@@ -1,0 +1,82 @@
+<svg viewBox="0 0 700 394" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sky gradient -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87CEEB"/>
+      <stop offset="100%" stop-color="#E0F4FF"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7CB87A"/>
+      <stop offset="100%" stop-color="#5A9457"/>
+    </linearGradient>
+    <linearGradient id="mountain1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B8E6B"/>
+      <stop offset="100%" stop-color="#4A7A4A"/>
+    </linearGradient>
+    <linearGradient id="mountain2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5A7C5A"/>
+      <stop offset="100%" stop-color="#3D6B3D"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5C8A8"/>
+      <stop offset="100%" stop-color="#E8B090"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="700" height="394" fill="url(#sky)"/>
+
+  <!-- Sun -->
+  <circle cx="580" cy="70" r="38" fill="#FFD700" opacity="0.9"/>
+  <circle cx="580" cy="70" r="48" fill="#FFD700" opacity="0.2"/>
+
+  <!-- Background mountains -->
+  <polygon points="0,260 120,130 240,260" fill="url(#mountain2)" opacity="0.6"/>
+  <polygon points="100,260 260,100 420,260" fill="url(#mountain1)" opacity="0.7"/>
+  <polygon points="280,260 480,80 680,260" fill="url(#mountain2)" opacity="0.65"/>
+  <polygon points="450,260 620,120 700,200 700,260" fill="url(#mountain1)" opacity="0.6"/>
+
+  <!-- Ground -->
+  <ellipse cx="350" cy="370" rx="340" ry="30" fill="url(#ground)" opacity="0.5"/>
+  <rect x="10" y="350" width="680" height="44" fill="url(#ground)"/>
+
+  <!-- Yoga mat -->
+  <rect x="270" y="340" width="160" height="18" rx="5" fill="#2D6B8A" opacity="0.85"/>
+
+  <!-- FIGURE: Mountain Pose (Tadasana) - standing tall, arms at sides -->
+  <!-- Legs -->
+  <rect x="330" y="280" width="16" height="70" rx="8" fill="#1C1C3A"/>
+  <rect x="354" y="280" width="16" height="70" rx="8" fill="#1C1C3A"/>
+  <!-- Feet -->
+  <ellipse cx="338" cy="348" rx="11" ry="6" fill="#E8B090"/>
+  <ellipse cx="362" cy="348" rx="11" ry="6" fill="#E8B090"/>
+  <!-- Torso -->
+  <rect x="323" y="205" width="54" height="80" rx="14" fill="#E8607A"/>
+  <!-- Arms straight down at sides -->
+  <rect x="311" y="215" width="13" height="60" rx="6" fill="url(#skin)"/>
+  <rect x="376" y="215" width="13" height="60" rx="6" fill="url(#skin)"/>
+  <!-- Hands -->
+  <ellipse cx="317" cy="278" rx="7" ry="9" fill="url(#skin)"/>
+  <ellipse cx="382" cy="278" rx="7" ry="9" fill="url(#skin)"/>
+  <!-- Neck -->
+  <rect x="342" y="192" width="16" height="18" rx="7" fill="url(#skin)"/>
+  <!-- Head -->
+  <circle cx="350" cy="177" r="24" fill="url(#skin)"/>
+  <!-- Hair (blonde ponytail) -->
+  <ellipse cx="350" cy="158" rx="22" ry="12" fill="#D4A855"/>
+  <path d="M365 165 Q375 175 370 195" stroke="#C49040" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- Face hint -->
+  <circle cx="343" cy="178" r="2" fill="#8B6355" opacity="0.6"/>
+  <circle cx="357" cy="178" r="2" fill="#8B6355" opacity="0.6"/>
+  <path d="M345 186 Q350 190 355 186" stroke="#8B6355" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+  <!-- Small trees/bushes for depth -->
+  <ellipse cx="120" cy="345" rx="30" ry="20" fill="#4A8A46" opacity="0.7"/>
+  <rect x="116" y="345" width="8" height="14" fill="#5A6A3A"/>
+  <ellipse cx="580" cy="345" rx="25" ry="18" fill="#4A8A46" opacity="0.6"/>
+  <rect x="576" y="345" width="8" height="12" fill="#5A6A3A"/>
+
+  <!-- Label -->
+  <rect x="0" y="368" width="700" height="26" fill="rgba(28,28,28,0.55)"/>
+  <text x="350" y="385" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="rgba(255,255,255,0.85)" font-style="italic">Mountain Pose · Tadasana · Illustrated</text>
+</svg>
