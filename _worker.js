@@ -2,7 +2,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/oauth") {
+    if (url.pathname === "/auth") {
       const github = new URL(
         "https://github.com/login/oauth/authorize"
       );
@@ -25,7 +25,7 @@ export default {
       return Response.redirect(github.toString(), 302);
     }
 
-    if (url.pathname === "/oauth/callback") {
+    if (url.pathname === "/callback") {
       const code = url.searchParams.get("code");
 
       const tokenResponse = await fetch(
