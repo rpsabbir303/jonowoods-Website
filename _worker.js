@@ -14,7 +14,7 @@ export default {
 
       github.searchParams.set(
         "redirect_uri",
-        "https://yogawithjen.life/oauth/callback"
+        "https://yogawithjen.life/callback"
       );
 
       github.searchParams.set(
