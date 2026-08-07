@@ -1,0 +1,70 @@
+backend:
+  name: github
+  repo: jonowoods/website-yoga-with-jen
+  branch: main
+  auth_type: pkce
+  app_id: Ov23li6tYssxeB5ZDEps
+
+media_folder: assets/img/uploads
+public_folder: /assets/img/uploads
+
+collections:
+
+  - name: blog
+    label: Blog Posts
+    label_singular: Blog Post
+    folder: _posts
+    create: true
+    slug: "{{slug}}"
+    extension: html
+    format: frontmatter
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Publish Date, name: date, widget: datetime }
+      - label: Category Tag
+        name: tag
+        widget: select
+        options:
+          - Habit Building
+          - Practice Tips
+          - Foundations
+          - Poses
+          - Lifestyle
+      - { label: Excerpt, name: excerpt, widget: text }
+      - { label: Hero Image, name: hero_image, widget: image }
+      - { label: Hero Image Alt Text, name: hero_image_alt, widget: string }
+      - { label: Read Time, name: read_time, widget: string, default: "5 minute read" }
+      - { label: Body Content, name: body, widget: markdown }
+
+  - name: poses
+    label: Pose Library
+    label_singular: Pose
+    folder: _poses
+    create: true
+    slug: "{{slug}}"
+    extension: html
+    format: frontmatter
+    fields:
+      - { label: Pose Name, name: title, widget: string }
+      - { label: Sanskrit Name, name: sanskrit, widget: string }
+      - { label: Photo, name: image, widget: image }
+      - { label: Photo Alt Text, name: image_alt, widget: string }
+      - { label: Chakra, name: chakra, widget: string }
+      - label: Best Time of Day
+        name: time
+        widget: select
+        options:
+          - { label: Morning, value: morning }
+          - { label: Midday, value: midday }
+          - { label: Evening, value: evening }
+          - { label: Any Time, value: all }
+      - label: Level
+        name: level
+        widget: select
+        options:
+          - All levels
+          - Beginner friendly
+          - Intermediate
+          - Advanced
+      - { label: Description, name: description, widget: text }
+      - { label: Sort Order, name: order, widget: number, default: 99 }
