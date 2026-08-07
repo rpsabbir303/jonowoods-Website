@@ -2,8 +2,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Start OAuth
-    if (url.pathname === "/oauth") {
+    if (url.pathname.startsWith("/api/auth")) {
       const github = new URL(
         "https://github.com/login/oauth/authorize"
       );
@@ -15,7 +14,7 @@ export default {
 
       github.searchParams.set(
         "redirect_uri",
-        "https://yogawithjen.life/oauth/callback"
+        "https://yogawithjen.life/api/auth/callback"
       );
 
       github.searchParams.set(
@@ -30,19 +29,17 @@ export default {
     }
 
 
-    // OAuth callback
-    if (url.pathname === "/oauth/callback") {
+    if (url.pathname === "/api/auth/callback") {
       const code = url.searchParams.get("code");
 
-      const tokenResponse = await fetch(
+      const response = await fetch(
         "https://github.com/login/oauth/access_token",
         {
           method: "POST",
           headers: {
             Accept: "application/json",
-            "Content-Type": "application/json",
           },
-          body: JSON.stringify({
+          body: new URLSearchParams({
             client_id: env.GITHUB_CLIENT_ID,
             client_secret: env.GITHUB_CLIENT_SECRET,
             code,
@@ -50,7 +47,7 @@ export default {
         }
       );
 
-      const token = await tokenResponse.json();
+      const token = await response.json();
 
       return new Response(
         `
@@ -58,19 +55,10 @@ export default {
         <html>
         <body>
         <script>
-          const message =
-            "authorization:" +
-            JSON.stringify({
-              token: "${token.access_token}",
-              provider: "github"
-            });
-
-          if (window.opener) {
-            window.opener.postMessage(
-              message,
-              "*"
-            );
-          }
+          window.opener.postMessage(
+            "authorization:${JSON.stringify(token)}",
+            "*"
+          );
 
           window.close();
         </script>
@@ -84,7 +72,6 @@ export default {
         }
       );
     }
-
 
     return env.ASSETS.fetch(request);
   }
