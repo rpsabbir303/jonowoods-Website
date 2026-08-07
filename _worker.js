@@ -4,7 +4,9 @@ export default {
 
     // Decap CMS OAuth start
     if (url.pathname === "/oauth") {
-      const githubUrl = new URL("https://github.com/login/oauth/authorize");
+      const githubUrl = new URL(
+        "https://github.com/login/oauth/authorize"
+      );
 
       githubUrl.searchParams.set(
         "client_id",
@@ -46,26 +48,25 @@ export default {
 
       const data = await response.json();
 
-return new Response(
-  `
-  <script>
-    const data = ${JSON.stringify(data)};
+      return new Response(
+        `
+        <script>
+          const data = ${JSON.stringify(data)};
 
-    if (window.opener) {
-      window.opener.postMessage(
-        "authorization:" + JSON.stringify(data),
-        "*"
+          window.opener.postMessage(
+            "authorization:" + JSON.stringify(data),
+            "*"
+          );
+
+          window.close();
+        </script>
+        `,
+        {
+          headers: {
+            "Content-Type": "text/html",
+          },
+        }
       );
-      window.close();
-    }
-  </script>
-  `,
-  {
-    headers: {
-      "Content-Type": "text/html",
-    },
-  }
-);
     }
 
     // Existing Sveltia auth support
@@ -75,6 +76,7 @@ return new Response(
       return fetch(sveltiaUrl.toString(), request);
     }
 
+    // Normal website files
     return env.ASSETS.fetch(request);
   }
 };
