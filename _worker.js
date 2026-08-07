@@ -49,14 +49,15 @@ export default {
 return new Response(
   `
   <script>
-    const data = ${JSON.stringify(data).replace(/</g, "\\u003c")};
+    const data = ${JSON.stringify(data)};
 
-    window.opener.postMessage(
-      "authorization:" + JSON.stringify(data),
-      "*"
-    );
-
-    window.close();
+    if (window.opener) {
+      window.opener.postMessage(
+        "authorization:" + JSON.stringify(data),
+        "*"
+      );
+      window.close();
+    }
   </script>
   `,
   {
