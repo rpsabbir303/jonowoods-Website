@@ -4,23 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Yoga With Jen — Content Manager</title>
-    <!-- Configure Decap CMS to use a custom target container so it never reads null -->
-    <script>
-      window.CMS_MANUAL_INIT = true;
-    </script>
-    <script src="https://unpkg.com@^3.0.0/dist/decap-cms.js"></script>
   </head>
   <body>
-    <!-- The exact container target the JavaScript needs to find -->
-    <div id="nc-root"></div>
-    
-    <script>
-      // Initialize the visual admin UI manually inside our safe container
-      CMS.init({
-        config: {
-          targetId: 'nc-root'
-        }
-      });
-    </script>
+    <!-- The official stable script placed at the bottom so it loads safely -->
+    <script src="https://unpkg.com@^3.0.0/dist/decap-cms.js"></script>
   </body>
 </html>
