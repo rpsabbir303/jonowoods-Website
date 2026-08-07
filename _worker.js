@@ -2,72 +2,58 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Decap CMS OAuth start
-    if (url.pathname === "/oauth") {
-      const githubUrl = new URL(
-        "https://github.com/login/oauth/authorize"
-      );
+// Decap CMS OAuth callback
+if (url.pathname === "/oauth/callback") {
+  const code = url.searchParams.get("code");
 
-      githubUrl.searchParams.set(
-        "client_id",
-        env.GITHUB_CLIENT_ID
-      );
-
-      githubUrl.searchParams.set(
-        "scope",
-        "repo"
-      );
-
-      githubUrl.searchParams.set(
-        "redirect_uri",
-        "https://yogawithjen.life/oauth/callback"
-      );
-
-      return Response.redirect(githubUrl.toString(), 302);
+  const response = await fetch(
+    "https://github.com/login/oauth/access_token",
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        client_id: env.GITHUB_CLIENT_ID,
+        client_secret: env.GITHUB_CLIENT_SECRET,
+        code,
+      }),
     }
+  );
 
-    // Decap CMS OAuth callback
-    if (url.pathname === "/oauth/callback") {
-      const code = url.searchParams.get("code");
+  const data = await response.json();
 
-      const response = await fetch(
-        "https://github.com/login/oauth/access_token",
-        {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            client_id: env.GITHUB_CLIENT_ID,
-            client_secret: env.GITHUB_CLIENT_SECRET,
-            code,
-          }),
-        }
-      );
+  return new Response(
+    `
+    <!doctype html>
+    <html>
+    <body>
+    <script>
+      (function() {
+        const message = {
+          token: "${data.access_token}",
+          provider: "github"
+        };
 
-      const data = await response.json();
+        window.opener.postMessage(
+          "authorization:" + JSON.stringify(message),
+          "*"
+        );
 
-      return new Response(
-        `
-        <script>
-          const data = ${JSON.stringify(data)};
-
-          window.opener.postMessage(
-            "authorization:" + JSON.stringify(data),
-            "*"
-          );
-
-          window.close();
-        </script>
-        `,
-        {
-          headers: {
-            "Content-Type": "text/html",
-          },
-        }
-      );
+        window.close();
+      })();
+    </script>
+    </body>
+    </html>
+    `,
+    {
+      headers: {
+        "Content-Type": "text/html",
+      },
     }
+  );
+}
 
     // Existing Sveltia auth support
     if (url.pathname.startsWith("/api/auth")) {
