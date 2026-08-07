@@ -2,7 +2,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Start GitHub OAuth
+    // Start OAuth
     if (url.pathname === "/oauth") {
       const github = new URL(
         "https://github.com/login/oauth/authorize"
@@ -14,67 +14,70 @@ export default {
       );
 
       github.searchParams.set(
-        "scope",
-        "repo"
+        "redirect_uri",
+        "https://yogawithjen.life/oauth/callback"
       );
 
       github.searchParams.set(
-        "redirect_uri",
-        "https://yogawithjen.life/oauth/callback"
+        "scope",
+        "repo"
       );
 
       return Response.redirect(github.toString(), 302);
     }
 
-// Finish GitHub OAuth
-if (url.pathname === "/oauth/callback") {
-  const code = url.searchParams.get("code");
 
-  const tokenResponse = await fetch(
-    "https://github.com/login/oauth/access_token",
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({
-        client_id: env.GITHUB_CLIENT_ID,
-        client_secret: env.GITHUB_CLIENT_SECRET,
-        code,
-      }),
+    // OAuth callback
+    if (url.pathname === "/oauth/callback") {
+      const code = url.searchParams.get("code");
+
+      const tokenResponse = await fetch(
+        "https://github.com/login/oauth/access_token",
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+          },
+          body: new URLSearchParams({
+            client_id: env.GITHUB_CLIENT_ID,
+            client_secret: env.GITHUB_CLIENT_SECRET,
+            code,
+          }),
+        }
+      );
+
+      const token = await tokenResponse.json();
+
+
+      return new Response(
+        `
+        <!doctype html>
+        <html>
+        <body>
+        <script>
+          const auth = {
+            token: "${token.access_token}",
+            provider: "github"
+          };
+
+          window.opener.postMessage(
+            "authorization:" + JSON.stringify(auth),
+            window.location.origin
+          );
+
+          window.close();
+        </script>
+        </body>
+        </html>
+        `,
+        {
+          headers: {
+            "Content-Type": "text/html",
+          },
+        }
+      );
     }
-  );
 
-  const token = await tokenResponse.json();
-
-  const safeToken = JSON.stringify(
-    "authorization:" + JSON.stringify(token)
-  ).replace(/</g, "\\u003c");
-
-return new Response(
-  `
-  <pre>${JSON.stringify(token, null, 2)}</pre>
-  `,
-  {
-    headers: {
-      "Content-Type": "text/html",
-    },
-  }
-);
-
-      window.close();
-    </script>
-    </body>
-    </html>
-    `,
-    {
-      headers: {
-        "Content-Type": "text/html",
-      },
-    }
-  );
-}
 
     return env.ASSETS.fetch(request);
   }
