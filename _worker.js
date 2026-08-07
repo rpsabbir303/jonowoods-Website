@@ -46,15 +46,16 @@ export default {
 
       const data = await response.json();
 
-      return new Response(
-        `
-        <script>
-          window.opener.postMessage(
-            "authorization:${JSON.stringify(data)}",
-            "*"
-          );
-          window.close();
-        </script>
+return new Response(
+  `
+  <script>
+    (function() {
+      const message = "authorization:${JSON.stringify(data)}";
+      window.opener.postMessage(message, window.location.origin);
+      window.close();
+    })();
+  </script>
+  `,
         `,
         {
           headers: {
