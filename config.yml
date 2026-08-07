@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pose Library | Chakras, Benefits & Best Times | Yoga With Jen</title>
+<meta name="description" content="A practical guide to yoga poses from my classes: what they do for the body, the chakra they open, and the best time of day to practice each one.">
+<link rel="canonical" href="https://yogawithjen.life/poses.html">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon/apple-touch-icon.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.pose-card-img img[src$=".svg"]{background:var(--cream)}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"What chakra does Warrior Two open?","acceptedAnswer":{"@type":"Answer","text":"Warrior Two activates the Root and Sacral chakras, building grounded stability through the legs while opening the hips."}},
+    {"@type":"Question","name":"What is the best time of day to practice Child's Pose?","acceptedAnswer":{"@type":"Answer","text":"Child's Pose lands best in the evening as a restorative pose that calms the nervous system and releases tension from the lower back and hips."}}
+  ]
+}
+</script>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" aria-label="Yoga With Jen home"><img src="assets/img/logo-black.png" alt="Yoga With Jen" class="nav-logo-img"></a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="poses.html" class="nav-link active">Pose Library</a>
+    <a href="blog.html" class="nav-link">Blog</a>
+    <a href="contact.html" class="nav-link">Contact</a>
+    <a href="https://app.yogawithjen.life/register" class="nav-cta">Start Free Trial</a>
+  </div>
+  <button class="nav-toggle" aria-label="Open menu"><span></span><span></span><span></span></button>
+</nav>
+
+<section class="page-hero">
+  <p class="eyebrow">Pose Library</p>
+  <h1 class="page-h1">Poses, chakras,<br>and <em>when to use them</em></h1>
+  <p class="page-sub">A working reference for the poses you will meet most often in my classes: what they do for the body, the chakra they open, and the time of day I find they land best.</p>
+</section>
+
+<div class="pose-filters">
+  <button class="pose-filter is-active" data-filter="all">All Poses</button>
+  <button class="pose-filter" data-filter="morning">Best in Morning</button>
+  <button class="pose-filter" data-filter="midday">Best Midday</button>
+  <button class="pose-filter" data-filter="evening">Best in Evening</button>
+</div>
+
+<div class="pose-grid" id="poseGrid">
+
+  <!-- MORNING POSES -->
+
+  <div class="pose-card" data-time="morning">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-mountain-illustrated.svg" alt="Illustrated Mountain Pose against a mountain landscape" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Mountain Pose</div><div class="pose-sanskrit">Tadasana</div></div>
+      <div class="pose-chakra-badge">Root</div>
+    </div>
+    <p class="pose-desc">The starting point for almost every standing practice. Looks simple from the outside, but when done properly it builds full body awareness and sets the alignment for everything that follows.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Morning</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+  <div class="pose-card" data-time="morning">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-warrior1-studio.jpg" alt="Jen in Warrior One pose in a studio with floral wall decor" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Warrior One</div><div class="pose-sanskrit">Virabhadrasana I</div></div>
+      <div class="pose-chakra-badge">Root &amp; Solar Plexus</div>
+    </div>
+    <p class="pose-desc">A powerful standing pose with arms raised and hips squared forward. Builds heat through the legs and core while lifting the chest open. One of the best poses to start a morning practice with.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Morning</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+  <div class="pose-card" data-time="morning">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-crescent-lunge-ocean.jpg" alt="Jen in Crescent Lunge with arms raised in an ocean view gazebo" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Crescent Lunge</div><div class="pose-sanskrit">Anjaneyasana</div></div>
+      <div class="pose-chakra-badge">Root &amp; Heart</div>
+    </div>
+    <p class="pose-desc">A deep hip flexor stretch with arms sweeping overhead, creating a full body opening from feet to fingertips. Builds balance and wakes up the whole front body after sleep.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Morning</span><span><strong>Level:</strong> Beginner friendly</span></div>
+  </div>
+
+  <div class="pose-card" data-time="morning">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-cobra-ocean.jpg" alt="Jen in Cobra Pose on an ocean view gazebo deck" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Cobra Pose</div><div class="pose-sanskrit">Bhujangasana</div></div>
+      <div class="pose-chakra-badge">Heart &amp; Solar Plexus</div>
+    </div>
+    <p class="pose-desc">A gentle backbend that opens the chest, strengthens the spine, and counters the forward curl of sleep. The chest lift stimulates energy and starts building heat without demanding too much from a cold body.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Morning</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+  <!-- MIDDAY POSES -->
+
+  <div class="pose-card" data-time="midday">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-warrior2-mountain.jpg" alt="Jen in Warrior Two pose on a mountain view terrace" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Warrior Two</div><div class="pose-sanskrit">Virabhadrasana II</div></div>
+      <div class="pose-chakra-badge">Root &amp; Sacral</div>
+    </div>
+    <p class="pose-desc">Wide legged stance, arms extended in opposite directions, gaze steady over the front hand. Builds strength through the thighs and outer hips while opening the chest. Strong and grounding in equal measure.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Midday</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+  <div class="pose-card" data-time="midday">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-triangle-mountain.jpg" alt="Jen in Triangle Pose on a mountain view terrace" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Triangle Pose</div><div class="pose-sanskrit">Trikonasana</div></div>
+      <div class="pose-chakra-badge">Sacral &amp; Solar Plexus</div>
+    </div>
+    <p class="pose-desc">A lateral stretch that lengthens the side body, opens the hips, and creates space through the spine. Excellent for releasing the tension that builds in the waist and ribcage from sitting through a morning of work.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Midday</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+  <div class="pose-card" data-time="midday">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-downdog-ocean.jpg" alt="Jen in Downward Dog on an ocean view gazebo" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Downward Dog</div><div class="pose-sanskrit">Adho Mukha Svanasana</div></div>
+      <div class="pose-chakra-badge">Solar Plexus &amp; Third Eye</div>
+    </div>
+    <p class="pose-desc">One of the most complete poses in yoga. Lengthens the spine, opens the hamstrings and calves, and sends blood toward the head for a natural midday energy lift. Works just as well as a full minute reset as it does in a flow.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Midday</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+  <!-- EVENING POSES -->
+
+  <div class="pose-card" data-time="evening">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-childs-illustrated.svg" alt="Illustrated Child's Pose in a candlelit evening setting" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Child's Pose</div><div class="pose-sanskrit">Balasana</div></div>
+      <div class="pose-chakra-badge">Root &amp; Crown</div>
+    </div>
+    <p class="pose-desc">A resting pose that gently stretches the lower back, hips, and thighs while quieting the nervous system. I use it as a transition pose, a rest, and a closing moment. It is the most versatile pose in the whole library.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Evening</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+  <div class="pose-card" data-time="evening">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-easyseat-fireplace.jpg" alt="Jen seated in Easy Seat meditation by a fireplace" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Easy Seat</div><div class="pose-sanskrit">Sukhasana</div></div>
+      <div class="pose-chakra-badge">Crown &amp; Third Eye</div>
+    </div>
+    <p class="pose-desc">A comfortable cross legged seat that closes every practice I teach. The spine lengthens, the breath settles, and the work of the session starts to integrate. Simple, still, and harder than it looks.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Evening</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+  <div class="pose-card" data-time="evening">
+    <div class="pose-card-img">
+      <img src="assets/img/poses/pose-crescent-fireplace.jpg" alt="Jen in a deep Crescent Lunge with arms raised by a fireplace" loading="lazy">
+    </div>
+    <div class="pose-card-head">
+      <div><div class="pose-name">Low Lunge</div><div class="pose-sanskrit">Anjaneyasana low</div></div>
+      <div class="pose-chakra-badge">Root &amp; Sacral</div>
+    </div>
+    <p class="pose-desc">Taken slowly in the evening this pose melts tension from the hip flexors that have been shortened all day. Held with steady breath it becomes less of a stretch and more of a release. One of the most satisfying poses at the end of the day.</p>
+    <div class="pose-meta"><span><strong>Best time:</strong> Evening</span><span><strong>Level:</strong> All levels</span></div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <img src="assets/img/logo-white.png" alt="Yoga With Jen" class="footer-logo-img">
+      <p class="footer-blurb">Short, full body yoga flows for people with real schedules. Wherever the mat can fit, that is where we practice.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Explore</div>
+      <a href="index.html">Home</a>
+      <a href="poses.html">Pose Library</a>
+      <a href="blog.html">Blog</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Account</div>
+      <a href="https://app.yogawithjen.life/register">Start Free Trial</a>
+      <a href="https://app.yogawithjen.life">Member Login</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Support</div>
+      <a href="contact.html">Contact Us</a>
+      <a href="mailto:support@yogawithjen.life">Email Us</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Yoga With Jen. All rights reserved.</span>
+    <span>Wherever the mat can fit.</span>
+  </div>
+</footer>
+
+<script>
+document.querySelector('.nav-toggle').addEventListener('click', function(){
+  var links = document.querySelector('.nav-links');
+  links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+});
+document.querySelectorAll('.pose-filter').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.pose-filter').forEach(function(b){ b.classList.remove('is-active'); });
+    btn.classList.add('is-active');
+    var f = btn.getAttribute('data-filter');
+    document.querySelectorAll('.pose-card').forEach(function(card){
+      card.style.display = (f === 'all' || card.getAttribute('data-time') === f) ? '' : 'none';
+    });
+  });
+});
+</script>
+
+</body>
+</html>
