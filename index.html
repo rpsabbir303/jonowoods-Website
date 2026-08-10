@@ -218,23 +218,48 @@
 </section>
 
 <section class="apps">
-  <div class="apps-bg"><img src="assets/img/cta-beach-flow.webp" alt="Jen practicing yoga on a beach" loading="lazy" width="1400" height="788"></div>
+  <div class="apps-bg">
+    <img src="assets/img/cta-beach-flow.webp" alt="Jen practicing yoga on a beach" loading="lazy" width="1400" height="788">
+  </div>
   <div class="apps-content">
     <p class="eyebrow">Take It Anywhere</p>
     <h2 class="sec-h2">Practice on every screen</h2>
     <p class="apps-sub">Start with me on the web, then continue on your phone once you're in. Your progress syncs automatically across every device.</p>
-    <div class="app-badges">
-      <a href="https://app.yogawithjen.life/register" class="app-badge">
-        <span class="app-badge-icon">&#127822;</span>
-        <span class="app-badge-text"><small>Available on</small><strong>iOS</strong></span>
+    
+    <!-- Self-contained, styled badges grid layout container -->
+    <div class="app-badges" style="display: flex; gap: 16px; margin-top: 24px;">
+      
+      <!-- iOS App Store Badge Vector with inline structural styles -->
+      <a href="https://yogawithjen.life" class="app-badge" aria-label="Download on the Apple App Store" style="display: flex; align-items: center; background: transparent; border: 1px solid rgba(255, 255, 255, 0.4); padding: 10px 20px; border-radius: 8px; color: #ffffff; text-decoration: none;">
+        <span class="app-badge-icon" style="display: flex; align-items: center; margin-right: 12px;">
+          <svg xmlns="http://w3.org" viewBox="0 0 384 512" width="20" height="20" fill="currentColor">
+            <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 47.5-24.4 76.5 26.9 2.4 51.2-16 68.3-38.9z"/>
+          </svg>
+        </span>
+        <span class="app-badge-text" style="display: flex; flex-direction: column; line-height: 1.2; text-align: left;">
+          <small style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8;">Available on</small>
+          <strong style="font-size: 16px; font-weight: 500;">iOS</strong>
+        </span>
       </a>
-      <a href="https://app.yogawithjen.life/register" class="app-badge">
-        <span class="app-badge-icon">&#9654;</span>
-        <span class="app-badge-text"><small>Available on</small><strong>Android</strong></span>
+
+      <!-- Android Google Play Badge Vector with inline structural styles -->
+      <a href="https://yogawithjen.life" class="app-badge" aria-label="Get it on Google Play" style="display: flex; align-items: center; background: transparent; border: 1px solid rgba(255, 255, 255, 0.4); padding: 10px 20px; border-radius: 8px; color: #ffffff; text-decoration: none;">
+        <span class="app-badge-icon" style="display: flex; align-items: center; margin-right: 12px;">
+          <svg xmlns="http://w3.org" viewBox="0 0 512 512" width="20" height="20" fill="currentColor">
+            <path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58-33.4-60.4 60.4 60.4 60.4 58-33.4c16.5-9.5 24.1-23.7 24.1-36.8s-7.6-27.3-24.1-37.2zM385.4 337.8L104.6 499l220.7-126.7 60.1-60.1z"/>
+          </svg>
+        </span>
+        <span class="app-badge-text" style="display: flex; flex-direction: column; line-height: 1.2; text-align: left;">
+          <small style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8;">Available on</small>
+          <strong style="font-size: 16px; font-weight: 500;">Android</strong>
+        </span>
       </a>
+
     </div>
   </div>
 </section>
+
+
 
 
 <div class="social">
