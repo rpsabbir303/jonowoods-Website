@@ -4,20 +4,29 @@ on:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
-  build:
+  convert:
     name: Convert Images to WebP
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Compress and Convert Images
-        uses: calibreapp/image-actions@main
+      - name: Install WebP Conversion Tool
+        run: sudo apt-get update && sudo apt-get install -y webp
+
+      - name: Convert Existing Images
+        run: |
+          find assets/img -type f \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" \) | while read img; do
+            filename="${img%.*}"
+            cwebp -q 80 "$img" -o "${filename}.webp"
+            rm "$img"
+          done
+
+      - name: Commit Optimized Images
+        uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          compressOnly: false
-          convertToWebp: true
-          jpegQuality: '80'
-          pngQuality: '80'
-          webpQuality: '80'
+          commit_message: "chore: automatically optimize and convert images to webp [skip ci]"
