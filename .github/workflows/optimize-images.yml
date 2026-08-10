@@ -3,8 +3,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'assets/img/**'
 
 jobs:
   convert:
