@@ -1,0 +1,28 @@
+name: Optimize and Convert Images to WebP
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'assets/img/**'
+
+jobs:
+  convert:
+    name: Convert Images to WebP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Convert and Compress to WebP
+        uses: eficode/github-action-convert-images@v1
+        with:
+          input_dir: 'assets/img'
+          output_dir: 'assets/img'
+          output_format: 'webp'
+          quality: '80'
+
+      - name: Commit Optimized Images
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: automatically optimize and convert images to webp"
