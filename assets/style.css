@@ -405,3 +405,14 @@ footer{background:var(--charcoal);color:rgba(255,255,255,0.45);padding:56px 80px
   .testimonials{padding:56px 24px}
   .testimonials-grid{grid-template-columns:1fr;gap:14px}
 }
+
+/* Mobile Navigation Spacing Fix */
+@media (max-width: 768px) {
+  /* Replace '.nav-container' with your actual header/nav class name if it differs */
+  nav, .nav-container, .header-container {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    box-sizing: border-box !important;
+  }
+}
+
