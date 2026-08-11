@@ -688,6 +688,7 @@ return new Response(
     }
   }
 );
+}
 
     // =========================================================
     // NORMAL WEBSITE REQUESTS
