@@ -200,7 +200,7 @@ export default {
               fromAddress: "support@yogawithjen.life",
               toAddress: "support@yogawithjen.life",
               subject:
-                `🌐 New Website Contact Form Entry from ${name}`,
+                "🌐 New Website Contact Form Entry from " + name,
               content:
                 `You received a message via your website contact form:\n\n` +
                 `Name: ${name}\n` +
