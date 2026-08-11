@@ -202,11 +202,11 @@ export default {
               subject:
                 "🌐 New Website Contact Form Entry from " + name,
               content:
-                `You received a message via your website contact form:\n\n` +
-                `Name: ${name}\n` +
-                `Email: ${email}\n` +
-                `Subject: ${subject || "Website Contact"}\n\n` +
-                `Message:\n${message}`
+                "You received a message via your website contact form:\n\n" +
+                "Name: " + name + "\n" +
+                "Email: " + email + "\n" +
+                "Subject: " + (subject || "Website Contact") + "\n\n" +
+                "Message:\n" + message
             })
           }
         );
