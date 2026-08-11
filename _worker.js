@@ -1,3 +1,4 @@
+```js
 import { connect } from "cloudflare:sockets";
 
 function base64(value) {
@@ -18,19 +19,14 @@ async function readSmtpResponse(reader) {
 
     const lines = buffer.split("\r\n");
 
-    // SMTP responses can be multiline.
-    // The final response line has the form:
-    // 250 OK
-    // rather than:
-    // 250-...
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-
+    for (const line of lines) {
       if (/^\d{3} /.test(line)) {
         const code = Number(line.substring(0, 3));
 
         if (code >= 400) {
-          throw new Error("SMTP error " + code + ": " + line);
+          throw new Error(
+            "SMTP error " + code + ": " + line
+          );
         }
 
         return code;
@@ -39,7 +35,12 @@ async function readSmtpResponse(reader) {
   }
 }
 
-async function smtpCommand(writer, reader, command, expectedCodes) {
+async function smtpCommand(
+  writer,
+  reader,
+  command,
+  expectedCodes
+) {
   await writer.write(
     new TextEncoder().encode(command + "\r\n")
   );
@@ -55,7 +56,10 @@ async function smtpCommand(writer, reader, command, expectedCodes) {
   return code;
 }
 
-async function sendZohoEmail(env, { name, email, subject, message }) {
+async function sendZohoEmail(
+  env,
+  { name, email, subject, message }
+) {
   if (!env.ZOHO_SUPPORT_APP_PASSWORD) {
     throw new Error(
       "ZOHO_SUPPORT_APP_PASSWORD is not configured."
@@ -78,10 +82,14 @@ async function sendZohoEmail(env, { name, email, subject, message }) {
   const reader = socket.readable.getReader();
 
   try {
+    // -------------------------------------------------------
     // Zoho SMTP greeting
+    // -------------------------------------------------------
     await readSmtpResponse(reader);
 
+    // -------------------------------------------------------
     // Identify ourselves
+    // -------------------------------------------------------
     await smtpCommand(
       writer,
       reader,
@@ -89,7 +97,9 @@ async function sendZohoEmail(env, { name, email, subject, message }) {
       [250]
     );
 
-    // Authenticate using the support mailbox App Password
+    // -------------------------------------------------------
+    // Authenticate with the support mailbox
+    // -------------------------------------------------------
     await smtpCommand(
       writer,
       reader,
@@ -111,7 +121,9 @@ async function sendZohoEmail(env, { name, email, subject, message }) {
       [235]
     );
 
+    // -------------------------------------------------------
     // Send the email
+    // -------------------------------------------------------
     await smtpCommand(
       writer,
       reader,
@@ -133,17 +145,25 @@ async function sendZohoEmail(env, { name, email, subject, message }) {
       [354]
     );
 
-    // Prevent user-supplied text from injecting email headers.
+    // -------------------------------------------------------
+    // Sanitize user-controlled header values
+    // -------------------------------------------------------
     const safeName = name.replace(/[\r\n]/g, " ");
     const safeEmail = email.replace(/[\r\n]/g, " ");
     const safeSubject = (
       subject || "Website Contact"
     ).replace(/[\r\n]/g, " ");
 
+    const safeMessage = message
+      .replace(/\r?\n/g, "\r\n")
+      .replace(/\r\n\./g, "\r\n..");
+
     const emailBody =
       "From: support@yogawithjen.life\r\n" +
       "To: support@yogawithjen.life\r\n" +
-      "Reply-To: " + safeEmail + "\r\n" +
+      "Reply-To: " +
+      safeEmail +
+      "\r\n" +
       "Subject: 🌐 New Website Contact Form Entry from " +
       safeName +
       "\r\n" +
@@ -162,7 +182,7 @@ async function sendZohoEmail(env, { name, email, subject, message }) {
       "\r\n" +
       "\r\n" +
       "Message:\r\n" +
-      message.replace(/\r?\n/g, "\r\n") +
+      safeMessage +
       "\r\n.\r\n";
 
     await writer.write(
@@ -171,7 +191,9 @@ async function sendZohoEmail(env, { name, email, subject, message }) {
 
     await readSmtpResponse(reader);
 
-    // End the SMTP session
+    // -------------------------------------------------------
+    // End SMTP session
+    // -------------------------------------------------------
     await writer.write(
       new TextEncoder().encode("QUIT\r\n")
     );
@@ -187,7 +209,9 @@ async function sendZohoEmail(env, { name, email, subject, message }) {
       writer.releaseLock();
     } catch {}
 
-    socket.close();
+    try {
+      await socket.close();
+    } catch {}
   }
 }
 
@@ -195,12 +219,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-```js
     // =========================================================
     // CONTACT FORM
     // POST /submit
     // =========================================================
     if (url.pathname === "/submit") {
+
       // Only allow POST requests
       if (request.method !== "POST") {
         return new Response(
@@ -220,25 +244,25 @@ export default {
       try {
         const data = await request.formData();
 
-        const name = String(data.get("name") || "").trim();
-        const email = String(data.get("email") || "").trim();
-        const subject = String(data.get("subject") || "").trim();
-        const message = String(data.get("message") || "").trim();
-        const website = String(data.get("website") || "").trim();
+        const name = String(
+          data.get("name") || ""
+        ).trim();
 
-if (website) {
-  return new Response(
-    JSON.stringify({
-      error: "Unable to process this request."
-    }),
-    {
-      status: 400,
-      headers: {
-        "Content-Type": "application/json"
-      }
-    }
-  );
-}
+        const email = String(
+          data.get("email") || ""
+        ).trim();
+
+        const subject = String(
+          data.get("subject") || ""
+        ).trim();
+
+        const message = String(
+          data.get("message") || ""
+        ).trim();
+
+        const website = String(
+          data.get("website") || ""
+        ).trim();
 
         const turnstileToken = String(
           data.get("cf-turnstile-response") || ""
@@ -247,12 +271,7 @@ if (website) {
         // -------------------------------------------------------
         // Honeypot anti-spam check
         // -------------------------------------------------------
-        const honeypot = String(
-          data.get("website") || ""
-        ).trim();
-
-        // Real visitors should never fill this hidden field.
-        if (honeypot) {
+        if (website) {
           return new Response(
             JSON.stringify({
               success: true
@@ -269,10 +288,16 @@ if (website) {
         // -------------------------------------------------------
         // Required fields
         // -------------------------------------------------------
-        if (!name || !email || !subject || !message) {
+        if (
+          !name ||
+          !email ||
+          !subject ||
+          !message
+        ) {
           return new Response(
             JSON.stringify({
-              error: "Please fill out all required fields."
+              error:
+                "Please fill out all required fields."
             }),
             {
               status: 400,
@@ -292,7 +317,8 @@ if (website) {
         if (!emailPattern.test(email)) {
           return new Response(
             JSON.stringify({
-              error: "Please enter a valid email address."
+              error:
+                "Please enter a valid email address."
             }),
             {
               status: 400,
@@ -380,8 +406,9 @@ if (website) {
               secret: env.TURNSTILE_SECRET,
               response: turnstileToken,
               remoteip:
-                request.headers.get("CF-Connecting-IP") ||
-                undefined
+                request.headers.get(
+                  "CF-Connecting-IP"
+                ) || undefined
             })
           }
         );
@@ -466,45 +493,19 @@ if (website) {
         }
 
         // -------------------------------------------------------
-        // Send message to Zoho
+        // Send message through Zoho SMTP
         // -------------------------------------------------------
-        const zohoResponse = await fetch(
-          "https://mail.zoho.com/api/accounts/928471485/messages",
-          {
-            method: "POST",
-            headers: {
-              "Authorization":
-                "Zoho-oauthtoken " +
-                env.ZOHO_SUPPORT_PASSWORD,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              fromAddress: "support@yogawithjen.life",
-              toAddress: "support@yogawithjen.life",
-              subject:
-                "🌐 New Website Contact Form Entry from " +
-                name,
-              content:
-                "You received a message via your website contact form:\n\n" +
-                "Name: " +
-                name +
-                "\n" +
-                "Email: " +
-                email +
-                "\n" +
-                "Subject: " +
-                subject +
-                "\n\n" +
-                "Message:\n" +
-                message
-            })
-          }
-        );
-
-        if (!zohoResponse.ok) {
+        try {
+          await sendZohoEmail(env, {
+            name,
+            email,
+            subject,
+            message
+          });
+        } catch (zohoError) {
           console.error(
-            "Zoho delivery failed:",
-            zohoResponse.status
+            "Zoho SMTP delivery failed:",
+            zohoError
           );
 
           return new Response(
@@ -556,7 +557,6 @@ if (website) {
         );
       }
     }
-
 
     // =========================================================
     // DECAP GITHUB OAUTH
@@ -612,7 +612,8 @@ if (website) {
               "application/x-www-form-urlencoded"
           },
           body: new URLSearchParams({
-            client_id: env.GITHUB_CLIENT_ID,
+            client_id:
+              env.GITHUB_CLIENT_ID,
             client_secret:
               env.GITHUB_CLIENT_SECRET,
             code
@@ -706,3 +707,4 @@ if (website) {
     return env.ASSETS.fetch(request);
   }
 };
+```
