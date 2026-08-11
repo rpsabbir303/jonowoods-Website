@@ -406,37 +406,29 @@ footer{background:var(--charcoal);color:rgba(255,255,255,0.45);padding:56px 80px
   .testimonials-grid{grid-template-columns:1fr;gap:14px}
 }
 
-/* Mobile Navigation Grid Fix */
+/* Safe Mobile Navigation Edge Adjustment */
 @media (max-width: 768px) {
-  /* Forces the main navigation bar to adapt to the screen width */
-  header, nav, .nav-container {
-    display: flex !important;
-    flex-direction: column !important; /* Stack items vertically if needed */
-    align-items: center !important;
-    gap: 12px !important;
-    padding: 12px 16px !important;
+  /* Safely pushes elements away from the very edges of the screen */
+  header, nav, [class*="nav"], [class*="menu"] {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
     box-sizing: border-box !important;
-    width: 100% !important;
   }
 
-  /* Wrap the text links together in a flexible row beneath or beside */
-  header div, nav div, .nav-links {
-    display: flex !important;
-    flex-wrap: wrap !important; /* Allows links to drop down instead of breaking the screen */
-    justify-content: center !important;
-    gap: 10px 14px !important; 
-    width: 100% !important;
+  /* Compacts text links just slightly so they sit perfectly within the dropdown */
+  header a, nav a, [class*="menu"] a {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    font-size: 14px !important;
   }
 
-  /* Keeps the CTA Button sized properly and fully visible */
-  header a[href*="trial"], nav a[href*="trial"], .btn {
-    display: inline-block !important;
-    width: auto !important;
-    max-width: 100% !important;
-    text-align: center !important;
-    margin: 4px 0 !important;
+  /* Keeps the CTA button clean and fully constrained inside screen walls */
+  header .btn, nav .btn, [href*="trial"] {
+    max-width: calc(100% - 20px) !important;
+    box-sizing: border-box !important;
   }
 }
+
 
 
 
