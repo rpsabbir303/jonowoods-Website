@@ -642,64 +642,52 @@ export default {
         provider: "github"
       };
 
-      return new Response(
-        `
-<!doctype html>
-<html>
-<body>
-<script>
-(function () {
-  const message = ${JSON.stringify(
-    `authorization:github:success:${JSON.stringify(
-      content
-    )}`
-  )};
+const message =
+  "authorization:github:success:" +
+  JSON.stringify(content);
 
-  function receiveMessage(event) {
-    if (
-      typeof event.data === "string" &&
-      event.data.indexOf("authorizing:github") === 0
-    ) {
-      window.opener.postMessage(
-        message,
-        event.origin
-      );
+const html =
+  "<!doctype html>" +
+  "<html>" +
+  "<body>" +
+  "<script>" +
+  "(function () {" +
+  "  const message = " +
+  JSON.stringify(message) +
+  ";" +
+  "  function receiveMessage(event) {" +
+  "    if (" +
+  '      typeof event.data === "string" &&' +
+  '      event.data.indexOf("authorizing:github") === 0' +
+  "    ) {" +
+  "      window.opener.postMessage(" +
+  "        message," +
+  "        event.origin" +
+  "      );" +
+  "      window.removeEventListener(" +
+  '        "message",' +
+  "        receiveMessage" +
+  "      );" +
+  "      setTimeout(function () {" +
+  "        window.close();" +
+  "      }, 300);" +
+  "    }" +
+  "  }" +
+  '  window.addEventListener("message", receiveMessage, false);' +
+  '  window.opener.postMessage("authorizing:github", "*");' +
+  "})();" +
+  "</script>" +
+  "</body>" +
+  "</html>";
 
-      window.removeEventListener(
-        "message",
-        receiveMessage
-      );
-
-      setTimeout(function () {
-        window.close();
-      }, 300);
+return new Response(
+  html,
+  {
+    headers: {
+      "Content-Type": "text/html"
     }
   }
-
-  window.addEventListener(
-    "message",
-    receiveMessage,
-    false
-  );
-
-  // Tell Decap that authorization has started
-  window.opener.postMessage(
-    "authorizing:github",
-    "*"
-  );
-})();
-</script>
-</body>
-</html>
-        `,
-        {
-          headers: {
-            "Content-Type":
-              "text/html"
-          }
-        }
-      );
-    }
+);
 
     // =========================================================
     // NORMAL WEBSITE REQUESTS
