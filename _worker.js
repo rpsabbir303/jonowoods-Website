@@ -195,11 +195,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+```js
     // =========================================================
     // CONTACT FORM
     // POST /submit
     // =========================================================
     if (url.pathname === "/submit") {
+      // Only allow POST requests
       if (request.method !== "POST") {
         return new Response(
           JSON.stringify({
@@ -218,40 +220,107 @@ export default {
       try {
         const data = await request.formData();
 
-        const name = String(
-          data.get("name") || ""
-        ).trim();
+        const name = String(data.get("name") || "").trim();
+        const email = String(data.get("email") || "").trim();
+        const subject = String(data.get("subject") || "").trim();
+        const message = String(data.get("message") || "").trim();
+        const website = String(data.get("website") || "").trim();
 
-        const email = String(
-          data.get("email") || ""
-        ).trim();
-
-        const subject = String(
-          data.get("subject") || ""
-        ).trim();
-
-        const message = String(
-          data.get("message") || ""
-        ).trim();
+if (website) {
+  return new Response(
+    JSON.stringify({
+      error: "Unable to process this request."
+    }),
+    {
+      status: 400,
+      headers: {
+        "Content-Type": "application/json"
+      }
+    }
+  );
+}
 
         const turnstileToken = String(
           data.get("cf-turnstile-response") || ""
         ).trim();
 
         // -------------------------------------------------------
-        // Basic validation
+        // Honeypot anti-spam check
         // -------------------------------------------------------
-        if (!name || !email || !message) {
+        const honeypot = String(
+          data.get("website") || ""
+        ).trim();
+
+        // Real visitors should never fill this hidden field.
+        if (honeypot) {
           return new Response(
             JSON.stringify({
-              error:
-                "Please fill out all required fields."
+              success: true
+            }),
+            {
+              status: 200,
+              headers: {
+                "Content-Type": "application/json"
+              }
+            }
+          );
+        }
+
+        // -------------------------------------------------------
+        // Required fields
+        // -------------------------------------------------------
+        if (!name || !email || !subject || !message) {
+          return new Response(
+            JSON.stringify({
+              error: "Please fill out all required fields."
             }),
             {
               status: 400,
               headers: {
-                "Content-Type":
-                  "application/json"
+                "Content-Type": "application/json"
+              }
+            }
+          );
+        }
+
+        // -------------------------------------------------------
+        // Basic email validation
+        // -------------------------------------------------------
+        const emailPattern =
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+          return new Response(
+            JSON.stringify({
+              error: "Please enter a valid email address."
+            }),
+            {
+              status: 400,
+              headers: {
+                "Content-Type": "application/json"
+              }
+            }
+          );
+        }
+
+        // -------------------------------------------------------
+        // Limit field lengths
+        // -------------------------------------------------------
+        if (
+          name.length > 100 ||
+          email.length > 254 ||
+          subject.length > 200 ||
+          message.length > 5000
+        ) {
+          return new Response(
+            JSON.stringify({
+              error:
+                "One or more fields are too long. Please shorten your message and try again."
+            }),
+            {
+              status: 400,
+              headers: {
+                "Content-Type": "application/json"
               }
             }
           );
@@ -269,8 +338,7 @@ export default {
             {
               status: 400,
               headers: {
-                "Content-Type":
-                  "application/json"
+                "Content-Type": "application/json"
               }
             }
           );
@@ -292,8 +360,7 @@ export default {
             {
               status: 500,
               headers: {
-                "Content-Type":
-                  "application/json"
+                "Content-Type": "application/json"
               }
             }
           );
@@ -307,16 +374,14 @@ export default {
           {
             method: "POST",
             headers: {
-              "Content-Type":
-                "application/json"
+              "Content-Type": "application/json"
             },
             body: JSON.stringify({
               secret: env.TURNSTILE_SECRET,
               response: turnstileToken,
               remoteip:
-                request.headers.get(
-                  "CF-Connecting-IP"
-                ) || undefined
+                request.headers.get("CF-Connecting-IP") ||
+                undefined
             })
           }
         );
@@ -335,8 +400,7 @@ export default {
             {
               status: 502,
               headers: {
-                "Content-Type":
-                  "application/json"
+                "Content-Type": "application/json"
               }
             }
           );
@@ -362,39 +426,29 @@ export default {
             {
               status: 403,
               headers: {
-                "Content-Type":
-                  "application/json"
+                "Content-Type": "application/json"
               }
             }
           );
         }
 
         // -------------------------------------------------------
-        // Verify Turnstile hostname
+        // Verify the Turnstile hostname
         // -------------------------------------------------------
-        const hostname =
-          turnstileResult.hostname || "";
-
-        const validProductionHostnames = [
+        const allowedHostnames = [
           "yogawithjen.life",
           "www.yogawithjen.life"
         ];
 
-        const isProductionHostname =
-          validProductionHostnames.includes(
-            hostname
-          );
-
-        const isPagesHostname =
-          hostname.endsWith(".pages.dev");
-
         if (
-          !isProductionHostname &&
-          !isPagesHostname
+          turnstileResult.hostname &&
+          !allowedHostnames.includes(
+            turnstileResult.hostname
+          )
         ) {
           console.warn(
             "Unexpected Turnstile hostname:",
-            hostname
+            turnstileResult.hostname
           );
 
           return new Response(
@@ -405,22 +459,67 @@ export default {
             {
               status: 403,
               headers: {
-                "Content-Type":
-                  "application/json"
+                "Content-Type": "application/json"
               }
             }
           );
         }
 
         // -------------------------------------------------------
-        // Send message through Zoho SMTP
+        // Send message to Zoho
         // -------------------------------------------------------
-        await sendZohoEmail(env, {
-          name,
-          email,
-          subject,
-          message
-        });
+        const zohoResponse = await fetch(
+          "https://mail.zoho.com/api/accounts/928471485/messages",
+          {
+            method: "POST",
+            headers: {
+              "Authorization":
+                "Zoho-oauthtoken " +
+                env.ZOHO_SUPPORT_PASSWORD,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              fromAddress: "support@yogawithjen.life",
+              toAddress: "support@yogawithjen.life",
+              subject:
+                "🌐 New Website Contact Form Entry from " +
+                name,
+              content:
+                "You received a message via your website contact form:\n\n" +
+                "Name: " +
+                name +
+                "\n" +
+                "Email: " +
+                email +
+                "\n" +
+                "Subject: " +
+                subject +
+                "\n\n" +
+                "Message:\n" +
+                message
+            })
+          }
+        );
+
+        if (!zohoResponse.ok) {
+          console.error(
+            "Zoho delivery failed:",
+            zohoResponse.status
+          );
+
+          return new Response(
+            JSON.stringify({
+              error:
+                "We could not send your message right now. Please try again later."
+            }),
+            {
+              status: 502,
+              headers: {
+                "Content-Type": "application/json"
+              }
+            }
+          );
+        }
 
         // -------------------------------------------------------
         // Success
@@ -432,8 +531,7 @@ export default {
           {
             status: 200,
             headers: {
-              "Content-Type":
-                "application/json"
+              "Content-Type": "application/json"
             }
           }
         );
@@ -452,13 +550,13 @@ export default {
           {
             status: 500,
             headers: {
-              "Content-Type":
-                "application/json"
+              "Content-Type": "application/json"
             }
           }
         );
       }
     }
+
 
     // =========================================================
     // DECAP GITHUB OAUTH
