@@ -39,7 +39,7 @@ nav{
 .nav-cta{
   display:inline-block;background:var(--pink);color:white;text-decoration:none;
   font-size:0.8rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;
-  padding:11px 22px;border-radius:2px;transition:background 0.2s;
+  padding:11px 22px;border-radius:2px;transition:background 0.2s;margin-right:8px;
 }
 .nav-cta:hover{background:#d44f68}
 .nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:8px}
@@ -405,30 +405,4 @@ footer{background:var(--charcoal);color:rgba(255,255,255,0.45);padding:56px 80px
   .testimonials{padding:56px 24px}
   .testimonials-grid{grid-template-columns:1fr;gap:14px}
 }
-
-/* Safe Mobile Navigation Edge Adjustment */
-@media (max-width: 768px) {
-  /* Safely pushes elements away from the very edges of the screen */
-  header, nav, [class*="nav"], [class*="menu"] {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
-    box-sizing: border-box !important;
-  }
-
-  /* Compacts text links just slightly so they sit perfectly within the dropdown */
-  header a, nav a, [class*="menu"] a {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-    font-size: 14px !important;
-  }
-
-  /* Keeps the CTA button clean and fully constrained inside screen walls */
-  header .btn, nav .btn, [href*="trial"] {
-    max-width: calc(100% - 20px) !important;
-    box-sizing: border-box !important;
-  }
-}
-
-
-
 
