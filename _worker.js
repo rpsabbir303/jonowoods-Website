@@ -1,4 +1,196 @@
-```js
+import { connect } from "cloudflare:sockets";
+
+function base64(value) {
+  return btoa(unescape(encodeURIComponent(value)));
+}
+
+async function readSmtpResponse(reader) {
+  let buffer = "";
+
+  while (true) {
+    const { value, done } = await reader.read();
+
+    if (done) {
+      throw new Error("SMTP connection closed unexpectedly.");
+    }
+
+    buffer += new TextDecoder().decode(value);
+
+    const lines = buffer.split("\r\n");
+
+    // SMTP responses can be multiline.
+    // The final response line has the form:
+    // 250 OK
+    // rather than:
+    // 250-...
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+
+      if (/^\d{3} /.test(line)) {
+        const code = Number(line.substring(0, 3));
+
+        if (code >= 400) {
+          throw new Error("SMTP error " + code + ": " + line);
+        }
+
+        return code;
+      }
+    }
+  }
+}
+
+async function smtpCommand(writer, reader, command, expectedCodes) {
+  await writer.write(
+    new TextEncoder().encode(command + "\r\n")
+  );
+
+  const code = await readSmtpResponse(reader);
+
+  if (!expectedCodes.includes(code)) {
+    throw new Error(
+      "Unexpected SMTP response: " + code
+    );
+  }
+
+  return code;
+}
+
+async function sendZohoEmail(env, { name, email, subject, message }) {
+  if (!env.ZOHO_SUPPORT_APP_PASSWORD) {
+    throw new Error(
+      "ZOHO_SUPPORT_APP_PASSWORD is not configured."
+    );
+  }
+
+  const socket = connect(
+    {
+      hostname: "smtp.zoho.com",
+      port: 465
+    },
+    {
+      secureTransport: "on"
+    }
+  );
+
+  await socket.opened;
+
+  const writer = socket.writable.getWriter();
+  const reader = socket.readable.getReader();
+
+  try {
+    // Zoho SMTP greeting
+    await readSmtpResponse(reader);
+
+    // Identify ourselves
+    await smtpCommand(
+      writer,
+      reader,
+      "EHLO yogawithjen.life",
+      [250]
+    );
+
+    // Authenticate using the support mailbox App Password
+    await smtpCommand(
+      writer,
+      reader,
+      "AUTH LOGIN",
+      [334]
+    );
+
+    await smtpCommand(
+      writer,
+      reader,
+      base64("support@yogawithjen.life"),
+      [334]
+    );
+
+    await smtpCommand(
+      writer,
+      reader,
+      base64(env.ZOHO_SUPPORT_APP_PASSWORD),
+      [235]
+    );
+
+    // Send the email
+    await smtpCommand(
+      writer,
+      reader,
+      "MAIL FROM:<support@yogawithjen.life>",
+      [250]
+    );
+
+    await smtpCommand(
+      writer,
+      reader,
+      "RCPT TO:<support@yogawithjen.life>",
+      [250, 251]
+    );
+
+    await smtpCommand(
+      writer,
+      reader,
+      "DATA",
+      [354]
+    );
+
+    // Prevent user-supplied text from injecting email headers.
+    const safeName = name.replace(/[\r\n]/g, " ");
+    const safeEmail = email.replace(/[\r\n]/g, " ");
+    const safeSubject = (
+      subject || "Website Contact"
+    ).replace(/[\r\n]/g, " ");
+
+    const emailBody =
+      "From: support@yogawithjen.life\r\n" +
+      "To: support@yogawithjen.life\r\n" +
+      "Reply-To: " + safeEmail + "\r\n" +
+      "Subject: 🌐 New Website Contact Form Entry from " +
+      safeName +
+      "\r\n" +
+      "Content-Type: text/plain; charset=UTF-8\r\n" +
+      "\r\n" +
+      "You received a message via your website contact form:\r\n" +
+      "\r\n" +
+      "Name: " +
+      safeName +
+      "\r\n" +
+      "Email: " +
+      safeEmail +
+      "\r\n" +
+      "Subject: " +
+      safeSubject +
+      "\r\n" +
+      "\r\n" +
+      "Message:\r\n" +
+      message.replace(/\r?\n/g, "\r\n") +
+      "\r\n.\r\n";
+
+    await writer.write(
+      new TextEncoder().encode(emailBody)
+    );
+
+    await readSmtpResponse(reader);
+
+    // End the SMTP session
+    await writer.write(
+      new TextEncoder().encode("QUIT\r\n")
+    );
+
+    await readSmtpResponse(reader);
+
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {}
+
+    try {
+      writer.releaseLock();
+    } catch {}
+
+    socket.close();
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -8,7 +200,6 @@ export default {
     // POST /submit
     // =========================================================
     if (url.pathname === "/submit") {
-      // Only allow POST requests
       if (request.method !== "POST") {
         return new Response(
           JSON.stringify({
@@ -27,10 +218,21 @@ export default {
       try {
         const data = await request.formData();
 
-        const name = String(data.get("name") || "").trim();
-        const email = String(data.get("email") || "").trim();
-        const subject = String(data.get("subject") || "").trim();
-        const message = String(data.get("message") || "").trim();
+        const name = String(
+          data.get("name") || ""
+        ).trim();
+
+        const email = String(
+          data.get("email") || ""
+        ).trim();
+
+        const subject = String(
+          data.get("subject") || ""
+        ).trim();
+
+        const message = String(
+          data.get("message") || ""
+        ).trim();
 
         const turnstileToken = String(
           data.get("cf-turnstile-response") || ""
@@ -42,12 +244,14 @@ export default {
         if (!name || !email || !message) {
           return new Response(
             JSON.stringify({
-              error: "Please fill out all required fields."
+              error:
+                "Please fill out all required fields."
             }),
             {
               status: 400,
               headers: {
-                "Content-Type": "application/json"
+                "Content-Type":
+                  "application/json"
               }
             }
           );
@@ -59,12 +263,14 @@ export default {
         if (!turnstileToken) {
           return new Response(
             JSON.stringify({
-              error: "Please complete the security check and try again."
+              error:
+                "Please complete the security check and try again."
             }),
             {
               status: 400,
               headers: {
-                "Content-Type": "application/json"
+                "Content-Type":
+                  "application/json"
               }
             }
           );
@@ -74,7 +280,9 @@ export default {
         // Make sure Turnstile secret exists
         // -------------------------------------------------------
         if (!env.TURNSTILE_SECRET) {
-          console.error("TURNSTILE_SECRET is not configured.");
+          console.error(
+            "TURNSTILE_SECRET is not configured."
+          );
 
           return new Response(
             JSON.stringify({
@@ -84,7 +292,8 @@ export default {
             {
               status: 500,
               headers: {
-                "Content-Type": "application/json"
+                "Content-Type":
+                  "application/json"
               }
             }
           );
@@ -98,13 +307,16 @@ export default {
           {
             method: "POST",
             headers: {
-              "Content-Type": "application/json"
+              "Content-Type":
+                "application/json"
             },
             body: JSON.stringify({
               secret: env.TURNSTILE_SECRET,
               response: turnstileToken,
               remoteip:
-                request.headers.get("CF-Connecting-IP") || undefined
+                request.headers.get(
+                  "CF-Connecting-IP"
+                ) || undefined
             })
           }
         );
@@ -123,13 +335,15 @@ export default {
             {
               status: 502,
               headers: {
-                "Content-Type": "application/json"
+                "Content-Type":
+                  "application/json"
               }
             }
           );
         }
 
-        const turnstileResult = await turnstileResponse.json();
+        const turnstileResult =
+          await turnstileResponse.json();
 
         // -------------------------------------------------------
         // Reject failed Turnstile validation
@@ -148,27 +362,39 @@ export default {
             {
               status: 403,
               headers: {
-                "Content-Type": "application/json"
+                "Content-Type":
+                  "application/json"
               }
             }
           );
         }
 
         // -------------------------------------------------------
-        // Verify the Turnstile hostname
+        // Verify Turnstile hostname
         // -------------------------------------------------------
-        const allowedHostnames = [
+        const hostname =
+          turnstileResult.hostname || "";
+
+        const validProductionHostnames = [
           "yogawithjen.life",
           "www.yogawithjen.life"
         ];
 
+        const isProductionHostname =
+          validProductionHostnames.includes(
+            hostname
+          );
+
+        const isPagesHostname =
+          hostname.endsWith(".pages.dev");
+
         if (
-          turnstileResult.hostname &&
-          !allowedHostnames.includes(turnstileResult.hostname)
+          !isProductionHostname &&
+          !isPagesHostname
         ) {
           console.warn(
             "Unexpected Turnstile hostname:",
-            turnstileResult.hostname
+            hostname
           );
 
           return new Response(
@@ -179,57 +405,22 @@ export default {
             {
               status: 403,
               headers: {
-                "Content-Type": "application/json"
+                "Content-Type":
+                  "application/json"
               }
             }
           );
         }
 
         // -------------------------------------------------------
-        // Send message to Zoho
+        // Send message through Zoho SMTP
         // -------------------------------------------------------
-        const zohoResponse = await fetch(
-          "https://zoho.com",
-          {
-            method: "POST",
-            headers: {
-              "Authorization": "Zoho-oauthtoken " + env.ZOHO_PASSWORD,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              fromAddress: "support@yogawithjen.life",
-              toAddress: "support@yogawithjen.life",
-              subject:
-                "🌐 New Website Contact Form Entry from " + name,
-              content:
-                "You received a message via your website contact form:\n\n" +
-                "Name: " + name + "\n" +
-                "Email: " + email + "\n" +
-                "Subject: " + (subject || "Website Contact") + "\n\n" +
-                "Message:\n" + message
-            })
-          }
-        );
-
-        if (!zohoResponse.ok) {
-          console.error(
-            "Zoho delivery failed:",
-            zohoResponse.status
-          );
-
-          return new Response(
-            JSON.stringify({
-              error:
-                "We could not send your message right now. Please try again later."
-            }),
-            {
-              status: 502,
-              headers: {
-                "Content-Type": "application/json"
-              }
-            }
-          );
-        }
+        await sendZohoEmail(env, {
+          name,
+          email,
+          subject,
+          message
+        });
 
         // -------------------------------------------------------
         // Success
@@ -241,7 +432,8 @@ export default {
           {
             status: 200,
             headers: {
-              "Content-Type": "application/json"
+              "Content-Type":
+                "application/json"
             }
           }
         );
@@ -260,7 +452,8 @@ export default {
           {
             status: 500,
             headers: {
-              "Content-Type": "application/json"
+              "Content-Type":
+                "application/json"
             }
           }
         );
@@ -329,7 +522,8 @@ export default {
         }
       );
 
-      const data = await tokenResponse.json();
+      const data =
+        await tokenResponse.json();
 
       if (!data.access_token) {
         return new Response(
@@ -414,4 +608,3 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
-```
