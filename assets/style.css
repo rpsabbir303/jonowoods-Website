@@ -280,7 +280,7 @@ footer{background:var(--charcoal);color:rgba(255,255,255,0.45);padding:56px 80px
 }
 
 @media(max-width:768px){
-  nav{padding:14px 20px}
+  nav{padding:14px 16px}
   .nav-logo-img{height:38px}
   .nav-links{display:none}
   .nav-toggle{display:block}
