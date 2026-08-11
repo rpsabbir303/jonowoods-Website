@@ -1,5 +1,5 @@
 ```js
-export async function onRequest(context) {
+export async function onRequestPost(context) {
   const request = context.request;
 
   const jsonHeaders = {
