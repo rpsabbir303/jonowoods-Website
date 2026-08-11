@@ -193,7 +193,7 @@ export default {
           {
             method: "POST",
             headers: {
-              "Authorization": `Zoho-oauthtoken ${env.ZOHO_PASSWORD}`,
+              "Authorization": "Zoho-oauthtoken " + env.ZOHO_PASSWORD,
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
