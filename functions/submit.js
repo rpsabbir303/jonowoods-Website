@@ -10,6 +10,25 @@ export async function onRequestPost(context) {
   try {
     const data = await request.formData();
 
+    const honeypot = String(
+  data.get("website") || ""
+).trim();
+
+if (honeypot) {
+  console.warn("Honeypot submission rejected.");
+
+  return new Response(
+    JSON.stringify({
+      success: false,
+      error: "Unable to process this request."
+    }),
+    {
+      status: 400,
+      headers: jsonHeaders
+    }
+  );
+}
+
     const name = String(data.get("name") || "").trim();
     const email = String(data.get("email") || "").trim();
     const subject = String(data.get("subject") || "").trim();
