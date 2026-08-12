@@ -1,11 +1,11 @@
 ```js
-export function onRequest(context) {
+export async function onRequest(context) {
   return new Response(
     JSON.stringify({
       success: true,
-      message: "API Function is working.",
-      path: new URL(context.request.url).pathname,
-      method: context.request.method
+      message: "The /submit Cloudflare Function is working.",
+      method: context.request.method,
+      path: new URL(context.request.url).pathname
     }),
     {
       status: 200,
